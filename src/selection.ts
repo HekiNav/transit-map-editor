@@ -137,6 +137,7 @@ export function getSelection() {
 }
 
 export function clearSelection() {
+    selectedElements.forEach(el => el.emit("deselect"))
     selectedElements.length = 0
     svg.fire("select")
     reloadBBs()
@@ -146,14 +147,17 @@ export function clearSelection() {
 export function select(el: SelectableShape, reset = true, value?: boolean) {
 
     if (reset) {
+        selectedElements.forEach(el => el.emit("deselect"))
         selectedElements.length = 0
     }
 
     const index = selectedElements.findIndex(e => e.element == el.element)
     if (index >= 0 && (value == false || value == undefined)) {
+        selectedElements[index].emit("deselect")
         selectedElements.splice(index, 1)
     } else if (index == -1 && (value == true || value == undefined)) {
         selectedElements.push(el)
+        el.emit("select")
     }
 
     reloadBBs()

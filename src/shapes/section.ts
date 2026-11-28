@@ -52,8 +52,12 @@ export class SectionShape extends SelectableShape {
         this.keypoints[0]?.remove()
         this.keypoints[this.keypoints.length-1]?.remove()
 
-        this.keypointConnectors.forEach(c => c.remove())
-        this.keypoints = [new SectionKeypointShape(this.end.position), ...otherPoints, new SectionKeypointShape(this.end.position)]
+        this.keypointConnectors.forEach(c => c.remove()) 
+        this.keypoints = [new SectionKeypointShape(this.start.center), ...otherPoints, new SectionKeypointShape(this.end.center)];
+        for (let i = 1; i < this.keypoints.length; i++) {
+            this.keypointConnectors.push(new SectionKeypointConnector(this.keypoints[i-1], this.keypoints[i]))
+        }
+        [...this.keypoints, ...this.keypointConnectors].forEach(k => this.selected ? k.element.show() : k.element.hide())
     }
     #updatePatterns() {
         const newPatterns = this.start.stops.flatMap(s => s.patterns.map(p => p.pattern!)).filter(p => {
