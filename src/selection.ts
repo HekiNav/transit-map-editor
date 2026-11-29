@@ -217,6 +217,13 @@ window.addEventListener("DOMContentLoaded", () => {
         })
         reloadBBs()
     })
+    svg.on("mousedown", (e) => {
+        console.log(e.target)
+        if ((e.target as HTMLElement).hasAttribute("data-no-panzoom") || (e.target as HTMLElement).parentElement?.hasAttribute("data-no-panzoom")) {
+            svg.panZoom(false)
+            svg.data('panZoomEnabled', false)
+        }
+    })
     document.addEventListener("keypress", e => {
         if (e.target != document.body) return
         if (e.code == "KeyR") {

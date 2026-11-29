@@ -15,6 +15,7 @@ export class SectionShape extends SelectableShape {
     routes: RouteSectionShape[] = []
     keypoints: SectionKeypointShape[] = []
     keypointConnectors: SectionKeypointConnector[] = []
+    #prevKeypoints: { x: number, y: number }[] = []
     clone: () => SectionShape
     constructor(start: StopShape, end: StopShape, id = crypto.randomUUID()) {
         super(new G(), id, "section")
@@ -46,18 +47,42 @@ export class SectionShape extends SelectableShape {
         this.#generateKeypoints()
         this.#updatePatterns()
     }
-    #generateKeypoints() {
+    #generateKeypoints(doLog: boolean | null = null) {
+        console.log(Date.now())
+        const currKeypoints = structuredClone(this.keypoints.map(k => k.position))
+        if (doLog === true) {
+            undo.logChange(`Edited section keypoints`, () => {
+                this.keypoints.forEach(k => k.remove());
+                this.keypoints = currKeypoints.map(pos => new SectionKeypointShape(pos, false, (final) => this.#generateKeypoints(final)))
+                this.#generateKeypoints()
+            }, () => {
+                this.keypoints.forEach(k => k.remove());
+                this.keypoints = this.#prevKeypoints.map(pos => new SectionKeypointShape(pos, false, (final) => this.#generateKeypoints(final)))
+                this.#generateKeypoints()
+            })
+        }
+
         const otherPoints = this.keypoints.slice(1, -1)
 
         this.keypoints[0]?.remove()
-        this.keypoints[this.keypoints.length-1]?.remove()
+        this.keypoints[this.keypoints.length - 1]?.remove()
 
-        this.keypointConnectors.forEach(c => c.remove()) 
-        this.keypoints = [new SectionKeypointShape(this.start.center), ...otherPoints, new SectionKeypointShape(this.end.center)];
+        this.keypointConnectors.forEach(c => c.remove())
+        this.keypointConnectors.length = 0
+        this.keypoints = [new SectionKeypointShape(this.start.center, true), ...otherPoints, new SectionKeypointShape(this.end.center, true)];
         for (let i = 1; i < this.keypoints.length; i++) {
-            this.keypointConnectors.push(new SectionKeypointConnector(this.keypoints[i-1], this.keypoints[i]))
+            this.keypointConnectors.push(new SectionKeypointConnector(this.keypoints[i - 1], this.keypoints[i], (pos, id) => {
+                if (this.keypoints.some(p => p.active)) return
+                const index = this.keypointConnectors.findIndex(k => k.id == id)
+                console.log(pos, index, this.keypoints.length)
+                this.keypoints.splice(index - 1, 0, new SectionKeypointShape(pos, false, (final) => this.#generateKeypoints(final)))
+                this.#generateKeypoints()
+            }))
         }
         [...this.keypoints, ...this.keypointConnectors].forEach(k => this.selected ? k.element.show() : k.element.hide())
+        if (doLog !== false) {
+            this.#prevKeypoints = structuredClone(this.keypoints.map(k => k.position))
+        }
     }
     #updatePatterns() {
         const newPatterns = this.start.stops.flatMap(s => s.patterns.map(p => p.pattern!)).filter(p => {
