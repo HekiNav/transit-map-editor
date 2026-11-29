@@ -26,15 +26,14 @@ export class SectionKeypointShape extends SelectableShape {
     }
     #onMouseUp(_ev: MouseEvent) {
         this.#active = false
-        console.log("mdpidd")
         this.#onChange(true)
     }
     #onMouseDown(ev: MouseEvent) {
         const scale: number = (svg.data("scale") || 1)
         this.#active = true
         this.#mouseOffset = {
-            x: this.position.x / scale - ev.offsetX,
-            y: this.position.y / scale - ev.offsetY
+            x: this.center.x / scale - ev.offsetX,
+            y: this.center.y / scale - ev.offsetY
         }
     }
     get active() {
@@ -49,7 +48,6 @@ export class SectionKeypointShape extends SelectableShape {
         const x = this.#mouseOffset.x
         const y = this.#mouseOffset.y
         this.center = { x: Math.round((mx + x) * scale / grid) * grid, y: Math.round((my + y) * scale / grid) * grid }
-        console.log("yumdgx")
         this.#onChange(false)
     }
     set locked(new_state) {
@@ -74,6 +72,8 @@ export class SectionKeypointConnector extends SelectableShape {
             const y = Math.round(e.offsetY * scale / grid) * grid
 
             onNewKeypoint({ x, y }, this.id)
+
+            console.log("eeee")
         })
     }
 }

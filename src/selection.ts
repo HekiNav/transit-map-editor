@@ -145,7 +145,7 @@ export function clearSelection() {
 
 // fired on click of elements
 export function select(el: SelectableShape, reset = true, value?: boolean) {
-
+    console.log(el)
     if (reset) {
         selectedElements.forEach(el => el.emit("deselect"))
         selectedElements.length = 0
@@ -218,10 +218,10 @@ window.addEventListener("DOMContentLoaded", () => {
         reloadBBs()
     })
     svg.on("mousedown", (e) => {
-        console.log(e.target)
         if ((e.target as HTMLElement).hasAttribute("data-no-panzoom") || (e.target as HTMLElement).parentElement?.hasAttribute("data-no-panzoom")) {
             svg.panZoom(false)
             svg.data('panZoomEnabled', false)
+            svg.data("moving", false)
         }
     })
     document.addEventListener("keypress", e => {

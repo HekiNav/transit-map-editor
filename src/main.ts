@@ -135,7 +135,7 @@ window.addEventListener("keydown", (e) => {
         undo.logChange(`Delete ${elements.length} objects`, () => {
             elements.forEach(e => e.remove())
         }, () => {
-            elements.forEach(e => console.log(e.clone()))
+            elements.forEach(e => e.clone())
         })
     }
     if (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey)) {

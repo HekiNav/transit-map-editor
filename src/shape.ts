@@ -54,7 +54,7 @@ export class SelectableShape extends Eventable<"update" | "remove" | "select" | 
     set rotation(new_rot) {
         this.#rotation = normalizeAngle(new_rot)
         this.#updateTransform()
-    }
+    }   
     get position() {
         return this.#position
     }
