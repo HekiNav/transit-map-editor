@@ -6,6 +6,7 @@ import { RouteSectionShape } from "./route_section"
 import { Route } from "../util/route";
 import { randomColor } from "../util/color"
 import { SectionKeypointConnector, SectionKeypointShape } from "./section_keypoint"
+import { angleToDirection, pointsToAngle } from "../util/math";
 
 export class SectionShape extends SelectableShape {
     gtfsIds: Set<string> = new Set<string>()
@@ -117,14 +118,27 @@ export class SectionShape extends SelectableShape {
         this.#updateRoutes()
     }
     #updateRoutes() {
-        this.routes.forEach((r) => {
+        this.routes.forEach((r, ri) => {
             const start = this.start.getSlot(r.id)
             const end = this.end.getSlot(r.id)
             if (!end || !start) return
             const points = [start, ...this.keypoints.slice(1, -1).map(p => p.center), end]
-            r.points = points.reduce<string[]>((p, c, i) => {
+            const angles = this.keypoints.map((k, i, a) => i == 0 ? 0 : pointsToAngle(a[i - 1].center.x, a[i - 1].center.y, k.center.x, k.center.y))
+            const offsetIndex = ri - (this.routes.length - 1) * 0.5
+
+            r.points = points.reduce<string[]>((p, c, i, a) => {
                 if (i == 0) return [...p, `M ${c.x},${c.y}`]
-                return [...p, `L ${c.x},${c.y}`]
+                if (i == a.length - 1) return [...p, `L ${c.x},${c.y}`]
+                const prevAngle = angles[i]
+                const nextAngle = angles[i + 1]
+                const prevNormal = angleToDirection(prevAngle + Math.PI * 0.5)
+                const nextNormal = angleToDirection(nextAngle + Math.PI * 0.5)
+                console.log(prevAngle, nextAngle)
+                return [
+                    ...p,
+                    `L ${c.x + prevNormal[0] * offsetIndex * config.stop_size},${c.y + prevNormal[1] * offsetIndex * config.stop_size}`,
+                    `L ${c.x + nextNormal[0] * offsetIndex * config.stop_size},${c.y + nextNormal[1] * offsetIndex * config.stop_size}`
+                ]
             }, [])
             r.emit("update")
         })

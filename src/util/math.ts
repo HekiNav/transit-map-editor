@@ -42,3 +42,17 @@ export function degToRad(a: number) {
 export function radToDeg(a: number) {
   return a / (Math.PI / 180)
 }
+
+
+export function pointsToAngle(cx: number, cy: number, ex: number, ey: number) {
+  var dy = ey - cy
+  var dx = ex - cx
+  var theta = Math.atan2(dy, dx)
+  return theta
+}
+
+export function pointsToAngleDeg(cx: number, cy: number, ex: number, ey: number) {
+  var theta = pointsToAngle(cx, cy, ex, ey)
+  theta *= 180 / Math.PI
+  return theta
+}
