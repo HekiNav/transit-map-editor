@@ -73,7 +73,6 @@ export class SectionKeypointConnector extends SelectableShape {
 
             onNewKeypoint({ x, y }, this.id)
 
-            console.log("eeee")
         })
     }
 }

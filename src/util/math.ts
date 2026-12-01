@@ -24,11 +24,11 @@ export function normalizeAngleDeg(a: number) {
   return ((a % 360) + 360) % 360
 }
 
-export function angleToDirection(a: number): [number, number] {
-  return [
-    Math.cos(a),
-    Math.sin(a)
-  ]
+export function angleToDirection(a: number)  {
+  return {
+    x: Math.cos(a),
+    y: Math.sin(a)
+  }
 }
 
 export function angleToDirectionDeg(a: number) {
@@ -55,4 +55,26 @@ export function pointsToAngleDeg(cx: number, cy: number, ex: number, ey: number)
   var theta = pointsToAngle(cx, cy, ex, ey)
   theta *= 180 / Math.PI
   return theta
+}
+
+export function rayIntersection(p1: { x: number, y: number }, p2: { x: number, y: number }, d1: { x: number, y: number }, d2: { x: number, y: number }) {
+
+  const denom = crossMult(d1, d2)
+  if (Math.abs(denom) < 1e-10) {
+    return null;
+  }
+
+  const dp = { x: p2.x - p1.x, y: p2.y - p1.y }
+  const t = crossMult(dp, d2) / denom
+
+  return {x: p1.x + t * d1.x, y: p1.y + t * d1.y}
+}
+
+export function crossMult(v1: { x: number, y: number }, v2: { x: number, y: number }) {
+  return v1.x * v2.y - v1.y * v2.x
+}
+
+export function roundTo(x: number, n: number) {
+  const a = Math.pow(10, n)
+  return Math.round(x * a) / a
 }

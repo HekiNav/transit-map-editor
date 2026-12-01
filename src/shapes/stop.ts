@@ -134,8 +134,8 @@ export class StopShape extends SelectableShape {
             const direction = angleToDirection(normalizeAngle(this.rotation + Math.PI * 0.5))
             if (index == -1 || p !== null) return p
             else return {
-                x: this.center.x + config.stop_size * (i - this.#slots.length * 0.5 + 0.5) * direction[0],
-                y: this.center.y + config.stop_size * (i - this.#slots.length * 0.5 + 0.5) * direction[1],
+                x: this.center.x + config.stop_size * (i - this.#slots.length * 0.5 + 0.5) * direction.x,
+                y: this.center.y + config.stop_size * (i - this.#slots.length * 0.5 + 0.5) * direction.y,
             }
         }, null)
     }

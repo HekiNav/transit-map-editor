@@ -145,7 +145,6 @@ export function clearSelection() {
 
 // fired on click of elements
 export function select(el: SelectableShape, reset = true, value?: boolean) {
-    console.log(el)
     if (reset) {
         selectedElements.forEach(el => el.emit("deselect"))
         selectedElements.length = 0

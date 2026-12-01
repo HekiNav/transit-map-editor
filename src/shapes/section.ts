@@ -6,7 +6,7 @@ import { RouteSectionShape } from "./route_section"
 import { Route } from "../util/route";
 import { randomColor } from "../util/color"
 import { SectionKeypointConnector, SectionKeypointShape } from "./section_keypoint"
-import { angleToDirection, pointsToAngle } from "../util/math";
+import { angleToDirection, pointsToAngle, rayIntersection } from "../util/math";
 
 export class SectionShape extends SelectableShape {
     gtfsIds: Set<string> = new Set<string>()
@@ -49,7 +49,6 @@ export class SectionShape extends SelectableShape {
         this.#updatePatterns()
     }
     #generateKeypoints(doLog: boolean | null = null) {
-        console.trace("keypoint", doLog, this.keypoints)
         const currKeypoints = structuredClone(this.keypoints.map(k => k.position))
         if (doLog === true) {
             undo.logChange(`Edited section keypoints`, () => {
@@ -133,13 +132,16 @@ export class SectionShape extends SelectableShape {
                 const nextAngle = angles[i + 1]
                 const prevNormal = angleToDirection(prevAngle + Math.PI * 0.5)
                 const nextNormal = angleToDirection(nextAngle + Math.PI * 0.5)
-                console.log(prevAngle, nextAngle)
+                const prevPointOffset = { x: c.x + prevNormal.x * offsetIndex * config.stop_size, y: c.y + prevNormal.y * offsetIndex * config.stop_size }
+                const nextPointOffset = { x: c.x + nextNormal.x * offsetIndex * config.stop_size, y: c.y + nextNormal.y * offsetIndex * config.stop_size }
+                const point = rayIntersection(prevPointOffset, nextPointOffset, angleToDirection(prevAngle), angleToDirection(nextAngle))
+                if (!point) return p
                 return [
                     ...p,
-                    `L ${c.x + prevNormal[0] * offsetIndex * config.stop_size},${c.y + prevNormal[1] * offsetIndex * config.stop_size}`,
-                    `L ${c.x + nextNormal[0] * offsetIndex * config.stop_size},${c.y + nextNormal[1] * offsetIndex * config.stop_size}`
+                    `L ${point.x},${point.y}`,
                 ]
             }, [])
+            console.log(r.points, points)
             r.emit("update")
         })
     }
