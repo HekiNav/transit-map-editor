@@ -6,7 +6,7 @@ import { RouteSectionShape } from "./route_section"
 import { Route } from "../util/route";
 import { randomColor } from "../util/color"
 import { SectionKeypointConnector, SectionKeypointShape } from "./section_keypoint"
-import { angleToDirection, pointsToAngle, rayIntersection } from "../util/math";
+import { angleToDirection, distance, normalizeAngle, pointsToAngle, rayIntersection } from "../util/math";
 
 export class SectionShape extends SelectableShape {
     gtfsIds: Set<string> = new Set<string>()
@@ -74,7 +74,8 @@ export class SectionShape extends SelectableShape {
             this.keypointConnectors.push(new SectionKeypointConnector(this.keypoints[i - 1], this.keypoints[i], (pos, id) => {
                 if (this.keypoints.some(p => p.active)) return
                 const index = this.keypointConnectors.findIndex(k => k.id == id)
-                this.keypoints.splice(index - 1, 0, new SectionKeypointShape(pos, false, (final) => this.#generateKeypoints(final)))
+                console.log(index)
+                this.keypoints.splice(index + 1, 0, new SectionKeypointShape(pos, false, (final) => this.#generateKeypoints(final)))
                 this.#generateKeypoints()
             }))
         }
@@ -117,13 +118,14 @@ export class SectionShape extends SelectableShape {
         this.#updateRoutes()
     }
     #updateRoutes() {
+        const halfWidth = (this.routes.length - 1) * 0.5
         this.routes.forEach((r, ri) => {
             const start = this.start.getSlot(r.id)
             const end = this.end.getSlot(r.id)
             if (!end || !start) return
             const points = [start, ...this.keypoints.slice(1, -1).map(p => p.center), end]
             const angles = this.keypoints.map((k, i, a) => i == 0 ? 0 : pointsToAngle(a[i - 1].center.x, a[i - 1].center.y, k.center.x, k.center.y))
-            const offsetIndex = ri - (this.routes.length - 1) * 0.5
+            const offsetIndex = ri - halfWidth
 
             r.points = points.reduce<string[]>((p, c, i, a) => {
                 if (i == 0) return [...p, `M ${c.x},${c.y}`]
@@ -132,13 +134,19 @@ export class SectionShape extends SelectableShape {
                 const nextAngle = angles[i + 1]
                 const prevNormal = angleToDirection(prevAngle + Math.PI * 0.5)
                 const nextNormal = angleToDirection(nextAngle + Math.PI * 0.5)
-                const prevPointOffset = { x: c.x + prevNormal.x * offsetIndex * config.stop_size, y: c.y + prevNormal.y * offsetIndex * config.stop_size }
-                const nextPointOffset = { x: c.x + nextNormal.x * offsetIndex * config.stop_size, y: c.y + nextNormal.y * offsetIndex * config.stop_size }
+                const prevDirection = angleToDirection(prevAngle)
+                const nextDirection = angleToDirection(nextAngle)
+                const prevPointOffset = { x: c.x + (prevNormal.x * offsetIndex - prevDirection.x * (halfWidth + config.min_radius)) * config.stop_size, y: c.y + (prevNormal.y * offsetIndex - prevDirection.y * (halfWidth + config.min_radius)) * config.stop_size }
+                const nextPointOffset = { x: c.x + (nextNormal.x * offsetIndex + nextDirection.x * (halfWidth + config.min_radius)) * config.stop_size, y: c.y + (nextNormal.y * offsetIndex + nextDirection.y * (halfWidth + config.min_radius)) * config.stop_size }
                 const point = rayIntersection(prevPointOffset, nextPointOffset, angleToDirection(prevAngle), angleToDirection(nextAngle))
-                if (!point) return p
+                const centerPoint = rayIntersection(prevPointOffset, nextPointOffset, prevNormal, nextNormal)
+                if (!point || !centerPoint) return p
+                const radius = distance(prevPointOffset, centerPoint)
                 return [
                     ...p,
-                    `L ${point.x},${point.y}`,
+                    `L ${prevPointOffset.x},${prevPointOffset.y}`,
+                    //`L ${point.x},${point.y}`,
+                    `A ${radius} ${radius} 0 0 ${normalizeAngle(prevAngle - nextAngle + 2 * Math.PI) < Math.PI ? "0" : "1"} ${nextPointOffset.x},${nextPointOffset.y}`,
                 ]
             }, [])
             console.log(r.points, points)

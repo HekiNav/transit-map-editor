@@ -17,12 +17,14 @@ Object.defineProperty(window, "graph", {
 export interface TMEConfig {
     route_width: number,
     stop_size: number,
-    stop_stroke: number
+    stop_stroke: number,
+    min_radius: number
 }
 const config: TMEConfig = {
     route_width: 16,
     stop_size: 20,
-    stop_stroke: 4
+    stop_stroke: 4,
+    min_radius: 1
 }
 Object.defineProperty(window, "config", {
     value: config,

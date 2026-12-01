@@ -78,3 +78,7 @@ export function roundTo(x: number, n: number) {
   const a = Math.pow(10, n)
   return Math.round(x * a) / a
 }
+
+export function distance(p1: { x: number, y: number }, p2: { x: number, y: number }) {
+  return Math.sqrt(Math.pow(p1.x-p2.x,2) + Math.pow(p1.y-p2.y,2))
+}
