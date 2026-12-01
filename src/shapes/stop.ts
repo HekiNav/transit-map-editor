@@ -3,7 +3,7 @@ import { SelectableShape } from "../shape";
 import { SectionShape } from "./section";
 import type { PatternWithRoute, Stop, StopWithPattern, StopWithRoutes } from "../db/schema";
 import { db } from "../db/init";
-import { angleToDirection, normalizeAngle, transpose } from "../util/math"
+import { angleToDirection, normalizeAngle, transpose, type XY } from "../util/math"
 
 export interface AdjacentStop {
     stop: Stop,
@@ -17,7 +17,7 @@ export class StopShape extends SelectableShape {
     stops: StopWithRoutes[] = []
     #slots: [StopSlot, StopSlot][] = []
     clone: () => StopShape
-    constructor(pos: { x: number, y: number }, id = crypto.randomUUID(),) {
+    constructor(pos: XY, id = crypto.randomUUID(),) {
         super(new Rect().size(config.stop_size, config.stop_size).stroke({ color: "#000", width: config.stop_stroke }).fill("#fff").radius(config.stop_size * 0.5, config.stop_size * 0.5), id, "stop", true)
         this.clone = () => { const e = new StopShape({ x: this.position.x, y: this.position.y }, id); e.gtfsIds = this.gtfsIds; this.#updateElementGTFSIds(); this.#updateStops(); return e }
         this.gtfsIds = new Set(this.element.attr("data-gtfs-ids")?.split(",") || [])
@@ -129,7 +129,7 @@ export class StopShape extends SelectableShape {
         this.updateSlots()
     }
     getSlot(route: string) {
-        return this.#slots.reduce<null | { x: number, y: number }>((p, c, i) => {
+        return this.#slots.reduce<null | XY>((p, c, i) => {
             const index = c.findIndex(s => s?.route == route)
             const direction = angleToDirection(normalizeAngle(this.rotation + Math.PI * 0.5))
             if (index == -1 || p !== null) return p

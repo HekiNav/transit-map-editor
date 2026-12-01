@@ -6,7 +6,7 @@ import { RouteSectionShape } from "./route_section"
 import { Route } from "../util/route";
 import { randomColor } from "../util/color"
 import { SectionKeypointConnector, SectionKeypointShape } from "./section_keypoint"
-import { angleToDirection, distance, normalizeAngle, pointsToAngle, rayIntersection } from "../util/math";
+import { angleToDirection, distance, normalizeAngle, pointsToAngle, rayIntersection, type XY } from "../util/math";
 
 export class SectionShape extends SelectableShape {
     gtfsIds: Set<string> = new Set<string>()
@@ -16,7 +16,7 @@ export class SectionShape extends SelectableShape {
     routes: RouteSectionShape[] = []
     keypoints: SectionKeypointShape[] = []
     keypointConnectors: SectionKeypointConnector[] = []
-    #prevKeypoints: { x: number, y: number }[] = []
+    #prevKeypoints: XY[] = []
     clone: () => SectionShape
     constructor(start: StopShape, end: StopShape, id = crypto.randomUUID()) {
         super(new G(), id, "section")
@@ -144,9 +144,12 @@ export class SectionShape extends SelectableShape {
                 const radius = distance(prevPointOffset, centerPoint)
                 return [
                     ...p,
-                    `L ${prevPointOffset.x},${prevPointOffset.y}`,
-                    //`L ${point.x},${point.y}`,
-                    `A ${radius} ${radius} 0 0 ${normalizeAngle(prevAngle - nextAngle + 2 * Math.PI) < Math.PI ? "0" : "1"} ${nextPointOffset.x},${nextPointOffset.y}`,
+                    ...(config.rounded_routes ? [
+                        `L ${prevPointOffset.x},${prevPointOffset.y}`,
+                        `A ${radius} ${radius} 0 0 ${normalizeAngle(prevAngle - nextAngle + 2 * Math.PI) < Math.PI ? "0" : "1"} ${nextPointOffset.x},${nextPointOffset.y}`
+                    ] : [
+                        `L ${point.x},${point.y}`
+                    ]),
                 ]
             }, [])
             console.log(r.points, points)

@@ -1,7 +1,7 @@
 import { Element } from "@svgdotjs/svg.js"
 import { getSelection, select } from "./selection";
 import { Eventable } from "./util/event"
-import { normalizeAngle, radToDeg } from "./util/math";
+import { normalizeAngle, radToDeg, type XY } from "./util/math";
 
 export type ShapeType = "basic_circle" | "stop" | "route_section" | "section" | "section_keypoint" | "section_keypoint_connector"
 
@@ -11,8 +11,8 @@ export class SelectableShape extends Eventable<"update" | "remove" | "select" | 
     #removed: boolean = false
     // radians
     #rotation: number = 0
-    #position: { x: number, y: number } = { x: 0, y: 0 }
-    #size: { x: number, y: number } = { x: 0, y: 0 }
+    #position: XY = { x: 0, y: 0 }
+    #size: XY = { x: 0, y: 0 }
     #selectable: boolean
     clone: () => SelectableShape
     constructor(el: Element, id: `${string}-${string}-${string}-${string}-${string}`, type: ShapeType, selected = false, selectable = true) {
@@ -103,7 +103,7 @@ export class SelectableShape extends Eventable<"update" | "remove" | "select" | 
 }
 /* export class Arrow extends Eventable<"update"> {
     element: Element;
-    constructor(p1: ArrayXY, p2: ArrayXY, w = 4, hW = 2 * w, hL = 2 * w) {
+    constructor(p1: XY, p2: XY, w = 4, hW = 2 * w, hL = 2 * w) {
         super("update")
         this.element = new G().addClass("arrow").center(...p1)
         this.element.add(

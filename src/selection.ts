@@ -1,4 +1,3 @@
-import type { ArrayXY } from "@svgdotjs/svg.js"
 import { Element } from "@svgdotjs/svg.js"
 import { PAN_ZOOM_OPTIONS } from "./main"
 import { SelectableShape } from "./shape"
@@ -10,12 +9,12 @@ import type { Eventable } from "./util/event"
 import { SectionShape } from "./shapes/section"
 import { addGraphRouteEditor } from "./ui/graph_route_editor"
 import { RouteSectionShape } from "./shapes/route_section"
-import { radToDeg } from "./util/math"
+import { radToDeg, type XY } from "./util/math"
 const selectedElements: SelectableShape[] = []
 
 const selectionIndicators: SelectionIndicator[] = []
 
-let movingElements: { e: Element, s: SelectableShape, offset: ArrayXY, startMouse: ArrayXY }[] = []
+let movingElements: { e: Element, s: SelectableShape, offset: XY, startMouse: XY }[] = []
 
 const selectionCont = document.querySelector("#selection")!
 
@@ -190,14 +189,14 @@ window.addEventListener("DOMContentLoaded", () => {
         const my = (ev as MouseEvent).offsetY
         if (svg.data("moving")) undo.logChange(`Moved ${movingElements.length} object${movingElements.length == 1 ? "" : "s"}`, () => {
             elements.forEach(({ s, offset }) => {
-                const x = offset[0]
-                const y = offset[1];
+                const x = offset.x
+                const y = offset.y;
                 s.fetch()!.position = { x: Math.round((mx + x) * scale / grid) * grid, y: Math.round((my + y) * scale / grid) * grid }
             })
         }, () => {
             elements.forEach(({ s, offset, startMouse }) => {
-                const x = offset[0] + startMouse[0]
-                const y = offset[1] + startMouse[1];
+                const x = offset.x + startMouse.x
+                const y = offset.y + startMouse.y;
                 s.fetch()!.position = { x: Math.round(x * scale / grid) * grid, y: Math.round(y * scale / grid) * grid }
             })
         })
@@ -210,9 +209,9 @@ window.addEventListener("DOMContentLoaded", () => {
         movingElements.forEach(({ s, offset }) => {
             const grid: number = svg.data("grid") || 1
             const scale: number = (svg.data("scale") || 1)
-            const x = Math.round(((ev as MouseEvent).offsetX + offset[0]) * scale / grid) * grid
-            const y = Math.round(((ev as MouseEvent).offsetY + offset[1]) * scale / grid) * grid
-            s.position = {x, y}
+            const x = Math.round(((ev as MouseEvent).offsetX + offset.x) * scale / grid) * grid
+            const y = Math.round(((ev as MouseEvent).offsetY + offset.y) * scale / grid) * grid
+            s.position = { x, y }
         })
         reloadBBs()
     })
@@ -246,14 +245,14 @@ export class SelectionIndicator {
             movingElements = selectedElements.map(e => ({
                 e: e.element,
                 s: e,
-                startMouse: [
-                    (ev as MouseEvent).offsetX,
-                    (ev as MouseEvent).offsetY
-                ],
-                offset: [
-                    e.position.x / scale - (ev as MouseEvent).offsetX,
-                    e.position.y / scale - (ev as MouseEvent).offsetY
-                ]
+                startMouse: {
+                    x: (ev as MouseEvent).offsetX,
+                    y: (ev as MouseEvent).offsetY
+                },
+                offset: {
+                    x: e.position.x / scale - (ev as MouseEvent).offsetX,
+                    y: e.position.y / scale - (ev as MouseEvent).offsetY
+                }
             }))
         }
         this.element = svg.rect()

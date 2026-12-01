@@ -18,13 +18,15 @@ export interface TMEConfig {
     route_width: number,
     stop_size: number,
     stop_stroke: number,
-    min_radius: number
+    min_radius: number,
+    rounded_routes: boolean
 }
 const config: TMEConfig = {
     route_width: 16,
     stop_size: 20,
     stop_stroke: 4,
-    min_radius: 1
+    min_radius: 1,
+    rounded_routes: false
 }
 Object.defineProperty(window, "config", {
     value: config,

@@ -1,13 +1,14 @@
 import { Rect } from "@svgdotjs/svg.js"
 import { SelectableShape } from "../shape"
 import { Line } from "@svgdotjs/svg.js"
+import type { XY } from "../util/math"
 export class SectionKeypointShape extends SelectableShape {
     clone: () => SectionKeypointShape
     #locked = false
     #active = false
     #onChange: (final: boolean) => void
-    #mouseOffset: { x: number, y: number } = { x: 0, y: 0 }
-    constructor(pos: { x: number, y: number }, locked = false, onChange = (_final: boolean) => { }, id = crypto.randomUUID()) {
+    #mouseOffset: XY = { x: 0, y: 0 }
+    constructor(pos: XY, locked = false, onChange = (_final: boolean) => { }, id = crypto.randomUUID()) {
         super(new Rect({ width: 10, height: 10 }).fill("#0f87"), id, "section_keypoint", false, false)
         this.clone = () => new SectionKeypointShape(pos, this.#locked, onChange, id)
         this.size = { x: 10, y: 10 }
@@ -30,7 +31,7 @@ export class SectionKeypointShape extends SelectableShape {
     }
     #onMouseDown(ev: MouseEvent) {
         const scale: number = (svg.data("scale") || 1)
-        this.#active = true
+        if (!this.#locked) this.#active = true
         this.#mouseOffset = {
             x: this.center.x / scale - ev.offsetX,
             y: this.center.y / scale - ev.offsetY
@@ -61,7 +62,7 @@ export class SectionKeypointShape extends SelectableShape {
 
 export class SectionKeypointConnector extends SelectableShape {
     clone: () => SectionKeypointConnector
-    constructor(p1: SectionKeypointShape, p2: SectionKeypointShape, onNewKeypoint: (pos: { x: number, y: number }, connector: string) => void, id = crypto.randomUUID()) {
+    constructor(p1: SectionKeypointShape, p2: SectionKeypointShape, onNewKeypoint: (pos: XY, connector: string) => void, id = crypto.randomUUID()) {
         super(new Line().plot([p1.center.x, p1.center.y, p2.center.x, p2.center.y]).stroke({ color: "#0f87", width: 4 }).attr({ style: "cursor: copy" }), id, "section_keypoint_connector", false, false)
         this.clone = () => new SectionKeypointConnector(p1, p2, onNewKeypoint, id)
         this.element.on("click", (e) => {

@@ -1,3 +1,5 @@
+export type XY = { x: number, y: number }
+
 export function transpose<T>(matrix: T[][]): T[][] {
   return matrix[0].map((_, i) => matrix.map(row => row[i]));
 }
@@ -57,7 +59,7 @@ export function pointsToAngleDeg(cx: number, cy: number, ex: number, ey: number)
   return theta
 }
 
-export function rayIntersection(p1: { x: number, y: number }, p2: { x: number, y: number }, d1: { x: number, y: number }, d2: { x: number, y: number }) {
+export function rayIntersection(p1: XY, p2: XY, d1: XY, d2: XY) {
 
   const denom = crossMult(d1, d2)
   if (Math.abs(denom) < 1e-10) {
@@ -70,7 +72,7 @@ export function rayIntersection(p1: { x: number, y: number }, p2: { x: number, y
   return {x: p1.x + t * d1.x, y: p1.y + t * d1.y}
 }
 
-export function crossMult(v1: { x: number, y: number }, v2: { x: number, y: number }) {
+export function crossMult(v1: XY, v2: XY) {
   return v1.x * v2.y - v1.y * v2.x
 }
 
@@ -79,6 +81,6 @@ export function roundTo(x: number, n: number) {
   return Math.round(x * a) / a
 }
 
-export function distance(p1: { x: number, y: number }, p2: { x: number, y: number }) {
+export function distance(p1: XY, p2: XY) {
   return Math.sqrt(Math.pow(p1.x-p2.x,2) + Math.pow(p1.y-p2.y,2))
 }
