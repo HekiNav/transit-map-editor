@@ -7,8 +7,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>transit-map-editor</title>
 </head>
+
 <body>
   <div id="app">
+    <div id="gtfs-load" class="absolute w-screen h-screen bg-[#fffa] z-101 flex items-center justify-center gap-8 flex-col" hidden>
+      <div class="text-2xl font-medium">
+        Processing GTFS
+      </div>
+      <span class="loader"></span>
+    </div>
+    <div id="editor-load" class="absolute w-screen h-screen bg-[#fffe] z-101 flex items-center justify-center gap-8 flex-col">
+      <div class="text-2xl font-medium">
+        Loading editor. Please wait
+      </div>
+      <span class="loader"></span>
+    </div>
     <div class="w-full h-full flex">
       <div class="sidebar w-200 border-r-3 h-full p-4 overflow-y-scroll">
         <h1 class="text-xl font-bold">
@@ -64,12 +77,12 @@
         </div>
       </div>
       <div class="grow w-full h-full overflow-hidden relative" id="map">
-        <div class="absolute top-4 left-4 flex flex-col gap-2">
+        <!-- <div class="absolute top-4 left-4 flex flex-col gap-2">
           <div class="mode-button w-12 h-12 flex items-center justify-center bg-white rounded border-2 cursor-pointer"
             data-mode="move">Move</div>
           <div class="mode-button w-12 h-12 flex items-center justify-center bg-white rounded border-2 cursor-pointer"
             data-mode="draw">Draw</div>
-        </div>
+        </div> -->
         <div class="absolute top-4 right-4 bg-white rounded border-2 p-2">
           <h2 class="text-lg">Edit history</h2>
           <hr class="border-1 -ml-2 -mr-2">

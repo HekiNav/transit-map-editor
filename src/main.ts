@@ -14,6 +14,12 @@ Object.defineProperty(window, "graph", {
     value: new Graph(),
     writable: false
 })
+
+/**
+ * Global config object of the editor
+ * 
+ * When editing, fire "config" event on svg
+ */
 export interface TMEConfig {
     route_width: number,
     stop_size: number,
@@ -21,16 +27,17 @@ export interface TMEConfig {
     min_radius: number,
     rounded_routes: boolean
 }
+
 const config: TMEConfig = {
     route_width: 16,
     stop_size: 20,
     stop_stroke: 4,
     min_radius: 1,
-    rounded_routes: false
+    rounded_routes: true
 }
 Object.defineProperty(window, "config", {
     value: config,
-    writable: false
+    writable: true
 })
 
 declare global {
@@ -60,7 +67,7 @@ import { SelectableShape, type ShapeType } from './shape'
 const previousEdits = document.querySelector("#previous-edits")!
 const futureEdits = document.querySelector("#future-edits")!
 
-const DRAW_ORDER: ShapeType[] = ["basic_circle", "route_section", "section", "stop", "section_keypoint_connector", "section_keypoint"]
+const DRAW_ORDER: (ShapeType | "snap-line")[] = ["basic_circle", "route_section", "section", "stop", "section_keypoint_connector", "section_keypoint", "snap-line"]
 
 export const PAN_ZOOM_OPTIONS: PanZoomOptions = {
     zoomFactor: 0.5,
@@ -74,7 +81,6 @@ svg.addTo("#map")
     .panZoom(PAN_ZOOM_OPTIONS)
 
 svg.data('panZoomEnabled', true)
-
 
 
 window.addEventListener("resize", () => {
@@ -173,4 +179,4 @@ function updateHistory() {
     function html(c: ChangeData) {
         return `<div class="">${c.label}</div>`
     }
-}
+}svg

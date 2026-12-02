@@ -10,6 +10,7 @@ import { SectionShape } from "./shapes/section"
 import { addGraphRouteEditor } from "./ui/graph_route_editor"
 import { RouteSectionShape } from "./shapes/route_section"
 import { radToDeg, type XY } from "./util/math"
+import { clearSnap, snap } from "./util/snap"
 const selectedElements: SelectableShape[] = []
 
 const selectionIndicators: SelectionIndicator[] = []
@@ -203,6 +204,7 @@ window.addEventListener("DOMContentLoaded", () => {
         movingElements.forEach(el => el.s.emit("update"))
         movingElements = []
         setTimeout(() => svg.data("moving", false), 1)
+        clearSnap()
     })
     svg.on("mousemove", (ev) => {
         if (movingElements.length) svg.data("moving", true)
@@ -212,6 +214,7 @@ window.addEventListener("DOMContentLoaded", () => {
             const x = Math.round(((ev as MouseEvent).offsetX + offset.x) * scale / grid) * grid
             const y = Math.round(((ev as MouseEvent).offsetY + offset.y) * scale / grid) * grid
             s.position = { x, y }
+            snap(s.snapTargets, s.id)
         })
         reloadBBs()
     })

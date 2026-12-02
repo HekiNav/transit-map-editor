@@ -2,6 +2,7 @@ import { Element } from "@svgdotjs/svg.js"
 import { getSelection, select } from "./selection";
 import { Eventable } from "./util/event"
 import { normalizeAngle, radToDeg, type XY } from "./util/math";
+import type { SnapTarget } from "./util/snap";
 
 export type ShapeType = "basic_circle" | "stop" | "route_section" | "section" | "section_keypoint" | "section_keypoint_connector"
 
@@ -54,7 +55,11 @@ export class SelectableShape extends Eventable<"update" | "remove" | "select" | 
     set rotation(new_rot) {
         this.#rotation = normalizeAngle(new_rot)
         this.#updateTransform()
-    }   
+    }
+    get snapTargets(): SnapTarget[] {
+        return [
+        ]
+    }
     get position() {
         return this.#position
     }

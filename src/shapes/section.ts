@@ -7,6 +7,7 @@ import { Route } from "../util/route";
 import { randomColor } from "../util/color"
 import { SectionKeypointConnector, SectionKeypointShape } from "./section_keypoint"
 import { angleToDirection, distance, normalizeAngle, pointsToAngle, rayIntersection, type XY } from "../util/math";
+import type { SnapTarget } from "../util/snap";
 
 export class SectionShape extends SelectableShape {
     gtfsIds: Set<string> = new Set<string>()
@@ -74,7 +75,6 @@ export class SectionShape extends SelectableShape {
             this.keypointConnectors.push(new SectionKeypointConnector(this.keypoints[i - 1], this.keypoints[i], (pos, id) => {
                 if (this.keypoints.some(p => p.active)) return
                 const index = this.keypointConnectors.findIndex(k => k.id == id)
-                console.log(index)
                 this.keypoints.splice(index + 1, 0, new SectionKeypointShape(pos, false, (final) => this.#generateKeypoints(final)))
                 this.#generateKeypoints()
             }))
@@ -117,6 +117,10 @@ export class SectionShape extends SelectableShape {
         this.end.regenerateSlots(this)
         this.#updateRoutes()
     }
+    get snapTargets(): SnapTarget[] {
+        return this.keypoints.slice(1, -1).map(p => ({type: "keypoint", position: p.center}))
+    }
+    // Math magic
     #updateRoutes() {
         const halfWidth = (this.routes.length - 1) * 0.5
         this.routes.forEach((r, ri) => {
@@ -152,7 +156,6 @@ export class SectionShape extends SelectableShape {
                     ]),
                 ]
             }, [])
-            console.log(r.points, points)
             r.emit("update")
         })
     }

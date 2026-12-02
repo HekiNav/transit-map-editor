@@ -4,6 +4,7 @@ import { SectionShape } from "./section";
 import type { PatternWithRoute, Stop, StopWithPattern, StopWithRoutes } from "../db/schema";
 import { db } from "../db/init";
 import { angleToDirection, normalizeAngle, transpose, type XY } from "../util/math"
+import type { SnapTarget } from "../util/snap";
 
 export interface AdjacentStop {
     stop: Stop,
@@ -31,8 +32,17 @@ export class StopShape extends SelectableShape {
         this.center = pos
     }
     setWidth(w: number) {
-        this.size = {x: config.stop_size, y: Math.max(1, w) * config.stop_size}
+        this.size = { x: config.stop_size, y: Math.max(1, w) * config.stop_size }
         this.element.children()[0].height(Math.max(1, w) * config.stop_size)
+    }
+    get snapTargets(): SnapTarget[] {
+        return [
+            {
+                type: "center",
+                position: this.center
+            },
+            ...this.getAllSlotPositions().map<SnapTarget>(p => ({type: "keypoint", position: p}))
+        ]
     }
     getAdjacentStops(): AdjacentStop[] {
         if (!this.stops) return []
@@ -138,6 +148,15 @@ export class StopShape extends SelectableShape {
                 y: this.center.y + config.stop_size * (i - this.#slots.length * 0.5 + 0.5) * direction.y,
             }
         }, null)
+    }
+    getAllSlotPositions() {
+        return this.#slots.map((_, i) => {
+            const direction = angleToDirection(normalizeAngle(this.rotation + Math.PI * 0.5))
+            return {
+                x: this.center.x + config.stop_size * (i - this.#slots.length * 0.5 + 0.5) * direction.x,
+                y: this.center.y + config.stop_size * (i - this.#slots.length * 0.5 + 0.5) * direction.y,
+            }
+        })
     }
     getAllSlots() {
         return this.#slots

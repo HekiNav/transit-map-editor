@@ -3,7 +3,7 @@ import { Unzip, UnzipInflate } from "fflate"
 import { db, initDb, rawSql } from "../db/init"
 import { agencies, calendar, calendarDates, importMeta, patterns, patternStops, routes, stops, type Agency, type Calendar, type CalendarDates, type Pattern, type PatternStops, type Route, type Stop, type StopTime, type Trip } from '../db/schema'
 import MiniSearch from 'minisearch'
-import type {InferInsertModel } from 'drizzle-orm'
+import type { InferInsertModel } from 'drizzle-orm'
 
 const urlInput: HTMLInputElement = document.querySelector("#gtfs-url")!
 const urlInputSubmit = document.querySelector("#gtfs-url-load")!
@@ -21,6 +21,9 @@ const gtfsTime = document.querySelector("#gtfs-time")!
 const gtfsRoutes = document.querySelector("#gtfs-routes")!
 const gtfsStops = document.querySelector("#gtfs-stops")!
 const gtfsTrips = document.querySelector("#gtfs-trips")!
+
+const gtfsLoad: HTMLDivElement = document.querySelector("#gtfs-load")!
+const editorLoad: HTMLDivElement = document.querySelector("#editor-load")!
 
 export const routeSearch = new MiniSearch<Route>({
     fields: ["route_short_name", "route_long_name", "route_desc"],
@@ -100,7 +103,11 @@ export async function initListeners() {
 
     await initDb()
     await reloadGTFSFacts()
+    setTimeout(() => {
+        editorLoad.hidden = true
+    }, 500)
     await reloadSearches()
+    editorLoad.hidden = true
 }
 
 async function reloadGTFSFacts() {
@@ -148,6 +155,7 @@ async function reloadSearches() {
 }
 
 function error(msg: string) {
+    gtfsLoad.hidden = true
     Toastify({
         duration: 1000,
         text: msg,
@@ -159,7 +167,7 @@ function error(msg: string) {
 const gtfsTables = [["stops", stops, 0.1], ["routes", routes, 0.08], ["agency", agencies, 0.01], ["calendar", calendar, 0.01], ["calendar_dates", calendarDates, 0.01]] as const
 
 async function parseGTFS(data: File) {
-
+    gtfsLoad.hidden = false
     console.log("START")
     console.time("GTFS-parse")
 
@@ -281,6 +289,7 @@ async function parseGTFS(data: File) {
     log("Complete", progress)
     setTimeout(() => toast.hideToast(), 1000)
     console.timeEnd("GTFS-parse")
+    gtfsLoad.hidden = true
 }
 async function importGTFSTable<T>(zip: Blob, fileName: string) {
     const data: T[] = []
