@@ -17,49 +17,49 @@ export function commonSubsequence(array: string[]) {
   return first.substring(0, index);
 }
 
-export function normalizeAngle(a: number) {
+export function normalizeAngle(a: number): number {
   const pi2 = Math.PI * 2
   return ((a % pi2) + pi2) % pi2
 }
 
-export function normalizeAngleDeg(a: number) {
+export function normalizeAngleDeg(a: number): number {
   return ((a % 360) + 360) % 360
 }
 
-export function angleToDirection(a: number)  {
+export function angleToDirection(a: number): XY {
   return {
     x: Math.cos(a),
     y: Math.sin(a)
   }
 }
 
-export function angleToDirectionDeg(a: number) {
+export function angleToDirectionDeg(a: number): XY {
   return angleToDirection(radToDeg(a))
 }
 
-export function degToRad(a: number) {
+export function degToRad(a: number): number {
   return a * (Math.PI / 180)
 }
 
-export function radToDeg(a: number) {
+export function radToDeg(a: number): number {
   return a / (Math.PI / 180)
 }
 
 
-export function pointsToAngle(cx: number, cy: number, ex: number, ey: number) {
+function pointsToAngle(cx: number, cy: number, ex: number, ey: number): number {
   var dy = ey - cy
   var dx = ex - cx
   var theta = Math.atan2(dy, dx)
   return theta
 }
 
-export function pointsToAngleDeg(cx: number, cy: number, ex: number, ey: number) {
+function pointsToAngleDeg(cx: number, cy: number, ex: number, ey: number): number {
   var theta = pointsToAngle(cx, cy, ex, ey)
   theta *= 180 / Math.PI
   return theta
 }
 
-export function rayIntersection(p1: XY, p2: XY, d1: XY, d2: XY) {
+function rayIntersection(p1: XY, p2: XY, d1: XY, d2: XY): XY | null {
 
   const denom = crossMult(d1, d2)
   if (Math.abs(denom) < 1e-10) {
@@ -69,18 +69,55 @@ export function rayIntersection(p1: XY, p2: XY, d1: XY, d2: XY) {
   const dp = { x: p2.x - p1.x, y: p2.y - p1.y }
   const t = crossMult(dp, d2) / denom
 
-  return {x: p1.x + t * d1.x, y: p1.y + t * d1.y}
+  return { x: p1.x + t * d1.x, y: p1.y + t * d1.y }
 }
 
-export function crossMult(v1: XY, v2: XY) {
+function crossMult(v1: XY, v2: XY): number {
   return v1.x * v2.y - v1.y * v2.x
 }
 
-export function roundTo(x: number, n: number) {
+export function roundTo(x: number, n: number): number {
   const a = Math.pow(10, n)
   return Math.round(x * a) / a
 }
 
-export function distance(p1: XY, p2: XY) {
-  return Math.sqrt(Math.pow(p1.x-p2.x,2) + Math.pow(p1.y-p2.y,2))
+export function roundTo2D(v: XY, n: number): XY {
+  return { x: roundTo(v.x, n), y: roundTo(v.y, n) }
+}
+
+function distance(p1: XY, p2: XY): number {
+  return Math.sqrt(Math.pow(p1.x - p2.x, 2) + Math.pow(p1.y - p2.y, 2))
+}
+
+function direction(p1: XY, p2: XY): XY {
+  return normalize({ x: p2.x - p1.x, y: p2.y - p1.y })
+}
+
+function length(v: XY): number {
+  return Math.sqrt(Math.pow(v.x, 2) + Math.pow(v.y, 2))
+}
+
+function normalize(v: XY): XY {
+  const l = length(v)
+  return { x: v.x / l, y: v.y / l }
+}
+
+export function lerp(start: number, end: number, a: number) {
+  return start + (end - start) * a
+}
+function lerp2D(start: XY, end: XY, a: number) {
+  return { x: lerp(start.x, end.x, a), y: lerp(start.y, end.y, a) }
+}
+
+export class Vector {
+  static angle = pointsToAngle
+  static angleDeg = pointsToAngleDeg
+  static intersection = rayIntersection
+  static crossMult = crossMult
+  static roundTo = roundTo2D
+  static distance = distance
+  static direction = direction
+  static length = length
+  static normalize = normalize
+  static lerp = lerp2D
 }

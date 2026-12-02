@@ -41,7 +41,7 @@ export class StopShape extends SelectableShape {
                 type: "center",
                 position: this.center
             },
-            ...this.getAllSlotPositions().map<SnapTarget>(p => ({type: "keypoint", position: p}))
+            ...this.getAllSlotPositions().map<SnapTarget>(p => ({ type: "keypoint", position: p }))
         ]
     }
     getAdjacentStops(): AdjacentStop[] {
@@ -148,6 +148,12 @@ export class StopShape extends SelectableShape {
                 y: this.center.y + config.stop_size * (i - this.#slots.length * 0.5 + 0.5) * direction.y,
             }
         }, null)
+    }
+    getSectionSlots(section: string) {
+        return this.#slots.map(r => r.find(s => s?.section == section)?.route || null).slice(
+            this.#slots.findIndex(e => e.some(a => a !== null)),
+            this.#slots.findLastIndex(e => e.some(a => a !== null)) + 1
+        )
     }
     getAllSlotPositions() {
         return this.#slots.map((_, i) => {

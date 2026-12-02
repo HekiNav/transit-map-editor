@@ -6,7 +6,7 @@ import { RouteSectionShape } from "./route_section"
 import { Route } from "../util/route";
 import { randomColor } from "../util/color"
 import { SectionKeypointConnector, SectionKeypointShape } from "./section_keypoint"
-import { angleToDirection, distance, normalizeAngle, pointsToAngle, rayIntersection, type XY } from "../util/math";
+import { angleToDirection, normalizeAngle, Vector, type XY } from "../util/math";
 import type { SnapTarget } from "../util/snap";
 
 export class SectionShape extends SelectableShape {
@@ -118,17 +118,18 @@ export class SectionShape extends SelectableShape {
         this.#updateRoutes()
     }
     get snapTargets(): SnapTarget[] {
-        return this.keypoints.slice(1, -1).map(p => ({type: "keypoint", position: p.center}))
+        return this.keypoints.slice(1, -1).map(p => ({ type: "keypoint", position: p.center }))
     }
     // Math magic
     #updateRoutes() {
-        const halfWidth = (this.routes.length - 1) * 0.5
-        this.routes.forEach((r, ri) => {
+        this.start.getSectionSlots(this.id).map(s => s && this.routes.find(r => r.id == s)).forEach((r, ri, a) => {
+            if (!r) return
+            const halfWidth = (a.length - 1) * 0.5
             const start = this.start.getSlot(r.id)
             const end = this.end.getSlot(r.id)
             if (!end || !start) return
             const points = [start, ...this.keypoints.slice(1, -1).map(p => p.center), end]
-            const angles = this.keypoints.map((k, i, a) => i == 0 ? 0 : pointsToAngle(a[i - 1].center.x, a[i - 1].center.y, k.center.x, k.center.y))
+            const angles = this.keypoints.map((k, i, a) => i == 0 ? 0 : Vector.angle(a[i - 1].center.x, a[i - 1].center.y, k.center.x, k.center.y))
             const offsetIndex = ri - halfWidth
 
             r.points = points.reduce<string[]>((p, c, i, a) => {
@@ -142,10 +143,10 @@ export class SectionShape extends SelectableShape {
                 const nextDirection = angleToDirection(nextAngle)
                 const prevPointOffset = { x: c.x + (prevNormal.x * offsetIndex - prevDirection.x * (halfWidth + config.min_radius)) * config.stop_size, y: c.y + (prevNormal.y * offsetIndex - prevDirection.y * (halfWidth + config.min_radius)) * config.stop_size }
                 const nextPointOffset = { x: c.x + (nextNormal.x * offsetIndex + nextDirection.x * (halfWidth + config.min_radius)) * config.stop_size, y: c.y + (nextNormal.y * offsetIndex + nextDirection.y * (halfWidth + config.min_radius)) * config.stop_size }
-                const point = rayIntersection(prevPointOffset, nextPointOffset, angleToDirection(prevAngle), angleToDirection(nextAngle))
-                const centerPoint = rayIntersection(prevPointOffset, nextPointOffset, prevNormal, nextNormal)
+                const point = Vector.intersection(prevPointOffset, nextPointOffset, angleToDirection(prevAngle), angleToDirection(nextAngle))
+                const centerPoint = Vector.intersection(prevPointOffset, nextPointOffset, prevNormal, nextNormal)
                 if (!point || !centerPoint) return p
-                const radius = distance(prevPointOffset, centerPoint)
+                const radius = Vector.distance(prevPointOffset, centerPoint)
                 return [
                     ...p,
                     ...(config.rounded_routes ? [

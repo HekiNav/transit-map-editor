@@ -2,6 +2,7 @@ import { Rect } from "@svgdotjs/svg.js"
 import { SelectableShape } from "../shape"
 import { Line } from "@svgdotjs/svg.js"
 import type { XY } from "../util/math"
+import { clearSnap, snap } from "../util/snap"
 export class SectionKeypointShape extends SelectableShape {
     clone: () => SectionKeypointShape
     #locked = false
@@ -28,6 +29,7 @@ export class SectionKeypointShape extends SelectableShape {
     #onMouseUp(_ev: MouseEvent) {
         this.#active = false
         this.#onChange(true)
+        clearSnap()
     }
     #onMouseDown(ev: MouseEvent) {
         const scale: number = (svg.data("scale") || 1)
@@ -50,6 +52,7 @@ export class SectionKeypointShape extends SelectableShape {
         const y = this.#mouseOffset.y
         this.center = { x: Math.round((mx + x) * scale / grid) * grid, y: Math.round((my + y) * scale / grid) * grid }
         this.#onChange(false)
+        snap([{ type: "keypoint", position: this.center }], this.id)
     }
     set locked(new_state) {
         this.#locked = new_state
