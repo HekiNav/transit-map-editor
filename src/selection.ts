@@ -208,6 +208,7 @@ window.addEventListener("DOMContentLoaded", () => {
     })
     svg.on("mousemove", (ev) => {
         if (movingElements.length) svg.data("moving", true)
+        clearSnap()
         movingElements.forEach(({ s, offset }) => {
             const grid: number = svg.data("grid") || 1
             const scale: number = (svg.data("scale") || 1)

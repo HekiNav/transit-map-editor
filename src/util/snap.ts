@@ -59,11 +59,10 @@ const snapLines: SnapLine[] = []
 
 
 export function clearSnap() {
-    //snapLines.forEach(s => s.element.remove())
+    snapLines.forEach(s => s.element.remove())
 }
 
 export function snap(points: SnapTarget[], id: string) {
-    snapLines.forEach(s => s.element.remove())
     const linked = new Set<string>()
     const lines = points.flatMap<[SnapTarget, SnapTarget]>(p =>
         graph.elements

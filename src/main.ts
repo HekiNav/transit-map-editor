@@ -61,11 +61,14 @@ import type { PanZoomOptions } from '@svgdotjs/svg.panzoom.js'
 import { UndoSystem, type ChangeData } from "./util/undo"
 import { load, save } from './util/save'
 import { SelectableShape, type ShapeType } from './shape'
+import { openSettings } from "./ui/settings"
 
 
 // Init
 const previousEdits = document.querySelector("#previous-edits")!
 const futureEdits = document.querySelector("#future-edits")!
+const fileSettings: HTMLButtonElement = document.querySelector("#file-settings")!
+const styleOptions: HTMLButtonElement = document.querySelector("#style-options")!
 
 const DRAW_ORDER: (ShapeType | "snap-line")[] = ["basic_circle", "route_section", "section", "stop", "section_keypoint_connector", "section_keypoint", "snap-line"]
 
@@ -74,6 +77,9 @@ export const PAN_ZOOM_OPTIONS: PanZoomOptions = {
     zoomMax: 10,
     zoomMin: 0.05,
 }
+
+fileSettings.addEventListener("click", () => openSettings("File settings", () => {}))
+styleOptions.addEventListener("click", () => openSettings("Style options", () => svg.fire("style")))
 
 svg.addTo("#map")
     .size(...elementSize("#map").toSizeArr())
@@ -179,4 +185,4 @@ function updateHistory() {
     function html(c: ChangeData) {
         return `<div class="">${c.label}</div>`
     }
-}svg
+} svg

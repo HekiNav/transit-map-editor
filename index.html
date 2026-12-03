@@ -10,13 +10,15 @@
 
 <body>
   <div id="app">
-    <div id="gtfs-load" class="absolute w-screen h-screen bg-[#fffa] z-101 flex items-center justify-center gap-8 flex-col" hidden>
+    <div id="gtfs-load"
+      class="absolute w-screen h-screen bg-[#fffa] z-103 flex items-center justify-center gap-8 flex-col" hidden>
       <div class="text-2xl font-medium">
         Processing GTFS
       </div>
       <span class="loader"></span>
     </div>
-    <div id="editor-load" class="absolute w-screen h-screen bg-[#fffe] z-101 flex items-center justify-center gap-8 flex-col">
+    <div id="editor-load"
+      class="absolute w-screen h-screen bg-[#fffe] z-103 flex items-center justify-center gap-8 flex-col">
       <div class="text-2xl font-medium">
         Loading editor. Please wait
       </div>
@@ -33,6 +35,11 @@
           <button class="px-1 border-2 rounded">Load save</button>
         </label>
         <button id="save" class="px-1 border-2 rounded">Save to file</button>
+        <h2 class="text-lg font-bold">
+          Settings
+        </h2>
+        <button id="file-settings" class="px-1 border-2 rounded">File settings</button>
+        <button id="style-options" class="px-1 border-2 rounded">Style options</button>
         <details id="gtfs-import">
           <summary id="gtfs-import-title" class="text-lg font-medium flex! flex-row flex-nowrap w-full">
             GTFS Import
@@ -70,9 +77,6 @@
           Selection
         </h2>
         <div id="selection">
-
-        </div>
-        <div id="graphEditor">
 
         </div>
       </div>
