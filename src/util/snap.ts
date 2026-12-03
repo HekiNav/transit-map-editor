@@ -47,7 +47,7 @@ export class SnapLine {
                     .stroke({ width: 4, color: "#fffa" })
                     .fill("#08f")
                     .attr("paint-order", "stroke fill")
-            )
+                ).css("pointer-events", "none")
 
         let group = svg.findOne("#group-snap-line")
         if (!group) group = svg.group().id("group-snap-line")

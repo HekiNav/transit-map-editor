@@ -32,10 +32,12 @@ export class SectionShape extends SelectableShape {
             this.start.off("update", () => this.onupdate())
             this.end.off("update", () => this.onupdate())
             this.routes.forEach(r => r.remove())
+            svg.off("config", () => this.onupdate())
         })
         this.start.on("update", () => this.onupdate())
         this.end.on("update", () => this.onupdate())
         this.on("update", () => this.onupdate())
+        svg.on("config", () => this.onupdate())
         this.refreshSectionRoutes()
         this.onupdate()
         this.on("select", () => {
@@ -122,6 +124,7 @@ export class SectionShape extends SelectableShape {
     }
     // Math magic
     #updateRoutes() {
+        console.log(config.rounded_routes)
         this.start.getSectionSlots(this.id).map(s => s && this.routes.find(r => r.id == s)).forEach((r, ri, a) => {
             if (!r) return
             const halfWidth = (a.length - 1) * 0.5

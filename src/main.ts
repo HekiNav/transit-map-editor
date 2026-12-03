@@ -78,8 +78,19 @@ export const PAN_ZOOM_OPTIONS: PanZoomOptions = {
     zoomMin: 0.05,
 }
 
-fileSettings.addEventListener("click", () => openSettings("File settings", () => {}))
-styleOptions.addEventListener("click", () => openSettings("Style options", () => svg.fire("style")))
+fileSettings.addEventListener("click", () => openSettings("File settings", [], {}, () => {}))
+styleOptions.addEventListener("click", () => openSettings(
+    "Style options", 
+    [
+        {
+            type: "checkbox",
+            key: "rounded_routes",
+            label: "Rounded route corners"
+        }
+    ], 
+    config, 
+    () => svg.fire("config")
+))
 
 svg.addTo("#map")
     .size(...elementSize("#map").toSizeArr())

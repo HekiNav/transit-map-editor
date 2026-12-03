@@ -1,12 +1,12 @@
 import { openModal } from "./modal";
-import {type KeysMatching} from "../util/types"
+import { type KeysOfValue } from "../util/types"
 
 export interface BaseSettingItem<T extends string> {
     type: T
 }
 
-export interface InputSettingItem<T extends string, E, O extends Object> extends BaseSettingItem<T> {
-    key: KeysMatching<O, E>,
+export interface InputSettingItem<T extends string, E, O extends { [key: string]: any }> extends BaseSettingItem<T> {
+    key: KeysOfValue<O, E>,
     label: string
 }
 
@@ -33,7 +33,27 @@ export function openSettings<O extends object>(title: string, items: AnySettingI
         switch (item.type) {
             case "checkbox":
                 const checkboxContainer = document.createElement("div")
-                
+                checkboxContainer.classList.add("w-full", "flex", "flex-row", "items-center", "justify-between")
+
+                const checkboxLabel = document.createElement("label")
+                checkboxLabel.textContent = item.label
+
+                const checkboxOuter = document.createElement("div")
+                checkboxOuter.classList.add("relative", "h-4", "w-4")
+
+                const checkbox = document.createElement("input")
+                checkbox.type = "checkbox"
+                checkbox.checked = object[item.key] as boolean
+                checkbox.classList.add("absolute", "w-4!", "h-4", "bg-white", "appearance-none", "border-2", "rounded", "checked:bg-sky-500")
+                checkbox.addEventListener("change", () => {
+                    // @ts-expect-error idk
+                    object[item.key] = checkbox.checked
+                    onChange()
+                })
+                checkboxOuter.appendChild(checkbox)
+
+                checkboxContainer.append(checkboxLabel, checkboxOuter)
+
                 return checkboxContainer
             case "range":
                 const rangeContainer = document.createElement("div")

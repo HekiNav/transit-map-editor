@@ -1,2 +1,3 @@
-
-export type KeysMatching<T, V> = {[K in keyof T]-?: T[K] extends V ? K : never}[keyof T];
+export type KeysOfValue<T, TCondition> = {
+    [K in keyof T]: T[K] extends TCondition ? K : never
+}[keyof T];

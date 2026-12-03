@@ -11,7 +11,7 @@ export function openModal(...el: HTMLElement[]) {
 
     modalElement.appendChild(modalContainer)
 
-    modalElement.addEventListener("click", closeModal)
+    modalElement.addEventListener("click", (e) => e.target == modalElement && closeModal())
 
     document.querySelector("#app")?.appendChild(modalElement)
 }
