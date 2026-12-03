@@ -19,6 +19,7 @@ export class SnapLine {
     element: Element
     constructor(p1: XY, p2: XY, text: string) {
         const textPosition = Vector.lerp(p1, p2, 0.5)
+        const direction = Vector.direction(p1, p2)
         this.element = svg.group()
             .add(
                 svg.line()
@@ -36,13 +37,13 @@ export class SnapLine {
                     .attr("stroke-linecap", "round")
             ).add(
                 svg.text(text)
+                    .x(textPosition.x + 8)
+                    .y(textPosition.y - (Math.abs(direction.y) == 1 ? 10 : 24))
                     .font({
                         family: "Helvetica",
                         size: 16,
-                        anchor: "start"
+                        anchor: Math.abs(direction.x) == 1 ? "middle" : "start"
                     })
-                    .x(textPosition.x + 8)
-                    .y(textPosition.y - 24)
                     .stroke({ width: 4, color: "#fffa" })
                     .fill("#08f")
                     .attr("paint-order", "stroke fill")

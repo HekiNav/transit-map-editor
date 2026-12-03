@@ -38,6 +38,7 @@ export class SectionKeypointShape extends SelectableShape {
             x: this.center.x / scale - ev.offsetX,
             y: this.center.y / scale - ev.offsetY
         }
+        snap([{ type: "keypoint", position: this.center }], this.id)
     }
     get active() {
         return this.#active
