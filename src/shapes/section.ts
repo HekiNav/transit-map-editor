@@ -124,7 +124,6 @@ export class SectionShape extends SelectableShape {
     }
     // Math magic
     #updateRoutes() {
-        console.log(config.rounded_routes)
         this.start.getSectionSlots(this.id).map(s => s && this.routes.find(r => r.id == s)).forEach((r, ri, a) => {
             if (!r) return
             const halfWidth = (a.length - 1) * 0.5
@@ -134,6 +133,7 @@ export class SectionShape extends SelectableShape {
             const points = [start, ...this.keypoints.slice(1, -1).map(p => p.center), end]
             const angles = this.keypoints.map((k, i, a) => i == 0 ? 0 : Vector.angle(a[i - 1].center.x, a[i - 1].center.y, k.center.x, k.center.y))
             const offsetIndex = ri - halfWidth
+
 
             r.points = points.reduce<string[]>((p, c, i, a) => {
                 if (i == 0) return [...p, `M ${c.x},${c.y}`]

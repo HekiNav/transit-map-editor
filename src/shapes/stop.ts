@@ -12,6 +12,14 @@ export interface AdjacentStop {
 }
 export type StopSlot = { section: string, route: string, patterns: string[], routes: string[] } | null
 
+function getElement() {
+    return new Rect()
+        .size(config.stop_size, config.stop_size)
+        .stroke({ color: "#000", width: config.stop_size * config.stop_stroke })
+        .fill("#fff")
+        .radius(config.stop_size * config.stop_radius, config.stop_size * config.stop_radius)
+}
+
 export class StopShape extends SelectableShape {
     gtfsIds: Set<string> = new Set<string>()
     sections = new Set<SectionShape>()
@@ -19,17 +27,22 @@ export class StopShape extends SelectableShape {
     #slots: [StopSlot, StopSlot][] = []
     clone: () => StopShape
     constructor(pos: XY, id = crypto.randomUUID(),) {
-        super(new Rect().size(config.stop_size, config.stop_size).stroke({ color: "#000", width: config.stop_stroke }).fill("#fff").radius(config.stop_size * 0.5, config.stop_size * 0.5), id, "stop", true)
+        super(getElement(), id, "stop", true)
         this.clone = () => { const e = new StopShape({ x: this.position.x, y: this.position.y }, id); e.gtfsIds = this.gtfsIds; this.#updateElementGTFSIds(); this.#updateStops(); return e }
         this.gtfsIds = new Set(this.element.attr("data-gtfs-ids")?.split(",") || [])
         this.#updateStops()
         graph.stops.add(this)
+        svg.on("config", () => this.#redraw())
         this.on("remove", () => {
             this.sections.forEach(s => s.remove())
             graph.stops.delete(this)
+            svg.off("config", () => this.#redraw())
         })
         this.setWidth(0)
         this.center = pos
+    }
+    #redraw() {
+        this.element.children().each(c => !c.hasClass("ns") && (c as Rect).radius(config.stop_size * config.stop_radius, config.stop_size * config.stop_radius).stroke({ color: "#000", width: config.stop_size * config.stop_stroke }))
     }
     setWidth(w: number) {
         this.size = { x: config.stop_size, y: Math.max(1, w) * config.stop_size }

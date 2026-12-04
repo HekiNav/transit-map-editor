@@ -30,7 +30,6 @@ export function addGraphRouteEditor(selector: string, routes: string[]) {
                 if (!elid) return
                 undo.logChange(`Change color of route ${route.shortName || route.longName}`, () => {
                     graph.routes.get(elid)!.color = c
-                    console.log(elid)
                     svg.fire("graph_update")
                 }, () => {
                     graph.routes.get(elid)!.color = prev_color
@@ -39,6 +38,7 @@ export function addGraphRouteEditor(selector: string, routes: string[]) {
 
             }
         })
+
 
     })
 }

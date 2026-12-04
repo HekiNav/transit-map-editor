@@ -22,16 +22,20 @@ Object.defineProperty(window, "graph", {
  */
 export interface TMEConfig {
     route_width: number,
+    route_inner_width: number,
     stop_size: number,
     stop_stroke: number,
+    stop_radius: number,
     min_radius: number,
     rounded_routes: boolean
 }
 
 const config: TMEConfig = {
-    route_width: 16,
+    route_width: 0.8,
+    route_inner_width: 0.3,
     stop_size: 20,
-    stop_stroke: 4,
+    stop_stroke: 0.2,
+    stop_radius: 0.5,
     min_radius: 1,
     rounded_routes: true
 }
@@ -86,6 +90,51 @@ styleOptions.addEventListener("click", () => openSettings(
             type: "checkbox",
             key: "rounded_routes",
             label: "Rounded route corners"
+        },
+        {
+            type: "range",
+            key: "min_radius",
+            label: "Minimum route radius",
+            min: 0,
+            max: 10,
+            step: 1,
+            scale: "linear"
+        },
+        {
+            type: "range",
+            key: "stop_stroke",
+            label: "Stop stroke",
+            min: 0,
+            max: 50,
+            step: 1,
+            scale: "percent"
+        },
+        {
+            type: "range",
+            key: "stop_radius",
+            label: "Stop radius",
+            min: 0,
+            max: 50,
+            step: 5,
+            scale: "percent"
+        },
+        {
+            type: "range",
+            key: "route_width",
+            label: "Route width",
+            min: 10,
+            max: 100,
+            step: 5,
+            scale: "percent"
+        },
+        {
+            type: "range",
+            key: "route_inner_width",
+            label: "Route inner width",
+            min: 5,
+            max: 90,
+            step: 5,
+            scale: "percent"
         }
     ], 
     config, 
