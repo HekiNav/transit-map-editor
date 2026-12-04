@@ -51,6 +51,46 @@ declare global {
     const config: TMEConfig
 }
 
+export type RouteStyleId = keyof typeof routeStyles
+export type RouteStyle = {
+    innerColor: string | null
+    outerColor: string | null
+    outlineColor: string | null
+    innerDash: number[] | null
+    outerDash: number[] | null
+}
+
+export const routeStyles = {
+    none: {
+        innerColor: null,
+        innerDash: null,
+        outerColor: null,
+        outerDash: null,
+        outlineColor: "#fff"
+    },
+    white_inner: {
+        innerColor: "#fff",
+        innerDash: null,
+        outerColor: null,
+        outerDash: null,
+        outlineColor: "#fff"
+    },
+    light_inner: {
+        innerColor: "#fff6",
+        innerDash: null,
+        outerColor: null,
+        outerDash: null,
+        outlineColor: "#fff"
+    },
+    dark_inner: {
+        innerColor: "#0003",
+        innerDash: null,
+        outerColor: null,
+        outerDash: null,
+        outlineColor: "#fff"
+    }
+} as const
+
 import '@svgdotjs/svg.panzoom.js'
 import './style.css'
 import "toastify-js/src/toastify.css"
@@ -82,9 +122,9 @@ export const PAN_ZOOM_OPTIONS: PanZoomOptions = {
     zoomMin: 0.05,
 }
 
-fileSettings.addEventListener("click", () => openSettings("File settings", [], {}, () => {}))
+fileSettings.addEventListener("click", () => openSettings("File settings", [], {}, () => { }))
 styleOptions.addEventListener("click", () => openSettings(
-    "Style options", 
+    "Style options",
     [
         {
             type: "checkbox",
@@ -136,8 +176,8 @@ styleOptions.addEventListener("click", () => openSettings(
             step: 5,
             scale: "percent"
         }
-    ], 
-    config, 
+    ],
+    config,
     () => svg.fire("config")
 ))
 

@@ -1,6 +1,7 @@
 import Coloris from "@melloware/coloris"
 import { COLORS } from "../util/color"
 import { transpose } from "../util/math"
+import { routeStyles, type RouteStyleId } from "../main"
 Coloris.init()
 
 export function addGraphRouteEditor(selector: string, routes: string[]) {
@@ -38,7 +39,21 @@ export function addGraphRouteEditor(selector: string, routes: string[]) {
 
             }
         })
-
-
+        Object.entries(routeStyles).forEach(([id, s], i) => {
+            const button = document.createElement("button")
+            button.classList.add("rounded", "border-2", "px-1", "ml-1")
+            button.textContent = `${id}`
+            button.addEventListener("click", () => {
+                let prev_style = route.routeStyleId
+                undo.logChange(`Change color of route ${route.shortName || route.longName}`, () => {
+                    route.routeStyleId = id as RouteStyleId
+                    svg.fire("graph_update")
+                }, () => {
+                    route.routeStyleId = prev_style
+                    svg.fire("graph_update")
+                })
+            })
+            item.appendChild(button)
+        })
     })
 }
