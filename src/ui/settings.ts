@@ -67,7 +67,7 @@ export function openSettings<O extends object>(title: string, items: AnySettingI
 
                 const rangeValue = document.createElement("span")
                 rangeValue.classList.add("w-15", "text-center")
-                rangeValue.textContent = String((object[item.key] as number) * (item.scale == "percent" ? 100 : 1)) + (item.scale == "percent" ? "%" : "")
+                rangeValue.textContent = String(Math.floor((object[item.key] as number) * (item.scale == "percent" ? 100 : 1))) + (item.scale == "percent" ? "%" : "")
 
                 const range = document.createElement("input")
                 range.type = "range"
@@ -79,11 +79,11 @@ export function openSettings<O extends object>(title: string, items: AnySettingI
                 range.addEventListener("change", () => {
                     // @ts-expect-error idk
                     object[item.key] = Number(range.value) / (item.scale == "percent" ? 100 : 1)
-                    rangeValue.textContent = range.value + (item.scale == "percent" ? "%" : "")
+                    rangeValue.textContent = Math.floor(Number(range.value)) + (item.scale == "percent" ? "%" : "")
                     onChange()
                 })
                 range.addEventListener("input", () => {
-                    rangeValue.textContent = range.value + (item.scale == "percent" ? "%" : "")
+                    rangeValue.textContent = Math.floor(Number(range.value)) + (item.scale == "percent" ? "%" : "")
                 })
                 rangeOuter.append(rangeValue, range)
 

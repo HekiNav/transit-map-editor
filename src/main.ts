@@ -23,6 +23,7 @@ Object.defineProperty(window, "graph", {
 export interface TMEConfig {
     route_width: number,
     route_inner_width: number,
+    route_outline_width: number,
     stop_size: number,
     stop_stroke: number,
     stop_radius: number,
@@ -33,11 +34,12 @@ export interface TMEConfig {
 const config: TMEConfig = {
     route_width: 0.8,
     route_inner_width: 0.3,
+    route_outline_width: 1.1,
     stop_size: 20,
     stop_stroke: 0.2,
     stop_radius: 0.5,
     min_radius: 1,
-    rounded_routes: true
+    rounded_routes: true,
 }
 Object.defineProperty(window, "config", {
     value: config,
@@ -51,7 +53,7 @@ declare global {
     const config: TMEConfig
 }
 
-export type RouteStyleId = keyof typeof routeStyles
+export type RouteStyleId = "none" | "white_inner" | "light_inner" | "dark_inner" | "white_dash" | "white_dot" | "white_long_dash"
 export type RouteStyle = {
     innerColor: string | null
     outerColor: string | null
@@ -60,23 +62,9 @@ export type RouteStyle = {
     outerDash: number[] | null
 }
 
-export const routeStyles = {
+export const routeStyles: Record<RouteStyleId, RouteStyle> = {
     none: {
         innerColor: null,
-        innerDash: null,
-        outerColor: null,
-        outerDash: null,
-        outlineColor: "#fff"
-    },
-    white_inner: {
-        innerColor: "#fff",
-        innerDash: null,
-        outerColor: null,
-        outerDash: null,
-        outlineColor: "#fff"
-    },
-    light_inner: {
-        innerColor: "#fff6",
         innerDash: null,
         outerColor: null,
         outerDash: null,
@@ -88,8 +76,43 @@ export const routeStyles = {
         outerColor: null,
         outerDash: null,
         outlineColor: "#fff"
-    }
-} as const
+    }, 
+    light_inner: {
+        innerColor: "#fff4",
+        innerDash: null,
+        outerColor: null,
+        outerDash: null,
+        outlineColor: "#fff"
+    }, 
+    white_inner: {
+        innerColor: "#fff",
+        innerDash: null,
+        outerColor: null,
+        outerDash: null,
+        outlineColor: "#fff"
+    },
+    white_long_dash: {
+        innerColor: "#fff",
+        innerDash: [4, 2],
+        outerColor: null,
+        outerDash: null,
+        outlineColor: "#fff"
+    },
+    white_dash: {
+        innerColor: "#fff",
+        innerDash: [2, 2],
+        outerColor: null,
+        outerDash: null,
+        outlineColor: "#fff"
+    },
+    white_dot: {
+        innerColor: "#fff",
+        innerDash: [1, 1],
+        outerColor: null,
+        outerDash: null,
+        outlineColor: "#fff"
+    },
+}
 
 import '@svgdotjs/svg.panzoom.js'
 import './style.css'
@@ -173,6 +196,15 @@ styleOptions.addEventListener("click", () => openSettings(
             label: "Route inner width",
             min: 5,
             max: 90,
+            step: 5,
+            scale: "percent"
+        },
+        {
+            type: "range",
+            key: "route_outline_width",
+            label: "Route outline width",
+            min: 0,
+            max: 150,
             step: 5,
             scale: "percent"
         }
