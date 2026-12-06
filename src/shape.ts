@@ -36,7 +36,6 @@ export class SelectableShape extends Eventable<"update" | "remove" | "select" | 
 
         if (!this.element.data("type")) console.warn("Element has no type: ", this.element.node)
         if (!this.element.id()) console.warn("Element has no ID: ", this.element.node)
-
         if (this.#selectable) this.element.on("click", (e) => {
             if (svg.data("moving")) return
             select(this, !(e as MouseEvent).shiftKey)

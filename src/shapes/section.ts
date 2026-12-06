@@ -69,7 +69,7 @@ export class SectionShape extends SelectableShape {
             })
             return
         } */
-       this.#prevKeypoints
+       //this.#prevKeypoints
         const otherPoints = this.keypoints.slice(1, -1)
 
         this.keypoints[0]?.remove()
