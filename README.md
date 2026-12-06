@@ -1,5 +1,5 @@
 # Transit map editor
-A transit map editor that uses GTFS data to guide the map making. Runs completely locally in the browser. The project is not completeand is in alpha.
+A transit map editor that uses GTFS data to guide the map making. Runs completely locally in the browser. The project is not complete and is in alpha.
 
 ![screenshot](screenshot.png)
 
@@ -10,9 +10,10 @@ A transit map editor that uses GTFS data to guide the map making. Runs completel
 - Basic editor
     - SVG-based for easier saving
     - Object selection and moving
-    - Two modes: Draw and move
     - Stop editing and linking
-    - Undoing/redoing system
+    - Undoing/redoing system (Broken)
+- Dynamic settings system
+- Style editing
 - File saving and loading (WIP)
 
 

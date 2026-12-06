@@ -39,7 +39,7 @@ export class SelectableShape extends Eventable<"update" | "remove" | "select" | 
         if (this.#selectable) this.element.on("click", (e) => {
             if (svg.data("moving")) return
             select(this, !(e as MouseEvent).shiftKey)
-        })
+        }, "ee")
         this.#updateTransform()
     }
     get selected() {

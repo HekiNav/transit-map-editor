@@ -40,7 +40,7 @@ export class RouteSectionShape extends SelectableShape {
                     .fill("none")
             )
         })
-        svg.on("graph_update", () => this.emit("update"))
+        svg.on("graph_update."+this.id, () => this.emit("update"))
     }
 }
 

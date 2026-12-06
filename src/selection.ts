@@ -193,14 +193,14 @@ window.addEventListener("DOMContentLoaded", () => {
                 const x = offset.x
                 const y = offset.y;
                 s.fetch()!.position = { x: Math.round((mx + x) * scale / grid) * grid, y: Math.round((my + y) * scale / grid) * grid }
-                s.emit("update")
+                s.fetch()!.emit("update")
             })
         }, () => {
             elements.forEach(({ s, offset, startMouse }) => {
                 const x = offset.x + startMouse.x
                 const y = offset.y + startMouse.y;
                 s.fetch()!.position = { x: Math.round(x * scale / grid) * grid, y: Math.round(y * scale / grid) * grid }
-                s.emit("update")
+                s.fetch()!.emit("update")
             })
         })
         movingElements.forEach(el => el.s.emit("update"))
@@ -232,11 +232,22 @@ window.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("keypress", e => {
         if (e.target != document.body) return
         if (e.code == "KeyR") {
-            selectedElements.forEach(el => {
-                el.rotation += e.shiftKey ? -(Math.PI * 0.25) : (Math.PI * 0.25)
-                el.emit("update")
-                reloadBBs()
+            let elements = [...selectedElements]
+
+            undo.logChange(`Rotated ${selectedElements.length} object${selectedElements.length == 1 ? "" : "s"}`, () => {
+                elements.forEach(el => {
+                    el.fetch()!.rotation += e.shiftKey ? -(Math.PI * 0.25) : (Math.PI * 0.25)
+                    el.fetch()!.emit("update")
+                    reloadBBs()
+                })
+            }, () => {
+                elements.forEach(el => {
+                    el.fetch()!.rotation += e.shiftKey ? (Math.PI * 0.25) : -(Math.PI * 0.25)
+                    el.fetch()!.emit("update")
+                    reloadBBs()
+                })
             })
+
         }
     })
 })

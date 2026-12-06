@@ -20,17 +20,16 @@ export class SectionKeypointShape extends SelectableShape {
         this.locked = locked
         this.#active = active
         this.element.on("mousedown", (e) => this.#onMouseDown(e))
-        svg.on("mouseup", this.mouseUp)
-        svg.on("mousemove", this.mouseMove)
+        svg.on("mouseup."+this.id.slice(0,8), (e) => this.#onMouseUp(e as MouseEvent))
+        svg.on("mousemove."+this.id.slice(0,8), (e) => this.#onMouseMove(e as MouseEvent))
         this.on("remove", () => {
-            svg.off("mouseup", this.mouseUp)
-            svg.off("mousemove", this.mouseMove)
+            svg.off("."+this.id.slice(0,8))
             this.#active = false
         })
         this.element.data("no-panzoom", "enabled")
     }
     #onMouseUp(_ev: MouseEvent) {
-        console.log(this.id)
+        if(!this.#active) return
         this.#active = false
         this.#onChange(true)
         clearSnap()

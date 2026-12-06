@@ -55,21 +55,21 @@ export class SectionShape extends SelectableShape {
         this.#updatePatterns()
     }
     #generateKeypoints(doLog: boolean | null = null) {
-        //const currKeypoints = structuredClone(this.keypoints.map(k => k.position))
-        /* if (doLog === true) {
+        //const currKeypoints = structuredClone(this.keypoints.map(k => k.center))
+        //const prevKeypoints = structuredClone(this.#prevKeypoints)
+        if (doLog === true) {
             console.log(this.#prevKeypoints)
             undo.logChange(`Edited section keypoints`, () => {
-                this.keypoints.forEach(k => k.remove());
-                this.keypoints = currKeypoints.map(pos => new SectionKeypointShape(pos, false, (final) => this.#generateKeypoints(final)))
+                //this.keypoints.forEach(k => k.remove());
+                //this.keypoints = currKeypoints.map(pos => new SectionKeypointShape(pos, false, (final) => this.#generateKeypoints(final)))
                 this.#generateKeypoints()
             }, () => {
-                this.keypoints.forEach(k => k.remove());
-                this.keypoints = this.#prevKeypoints.map(pos => new SectionKeypointShape(pos, false, (final) => this.#generateKeypoints(final)))
+                //this.keypoints.forEach(k => k.remove());
+                //this.keypoints = prevKeypoints.map(pos => new SectionKeypointShape(pos, false, (final) => this.#generateKeypoints(final)))
                 this.#generateKeypoints()
             })
             return
-        } */
-       //this.#prevKeypoints
+        }
         const otherPoints = this.keypoints.slice(1, -1)
 
         this.keypoints[0]?.remove()
@@ -98,7 +98,7 @@ export class SectionShape extends SelectableShape {
         [...this.keypoints, ...this.keypointConnectors].forEach(k => this.selected ? k.element.show() : k.element.hide())
         if (doLog !== false) {
             console.log("jdjdjd")
-            this.#prevKeypoints = structuredClone(this.keypoints.map(k => k.position))
+            this.#prevKeypoints = structuredClone(this.keypoints.map(k => k.center))
         }
         this.#updateRoutes()
     }
