@@ -6,7 +6,7 @@ import { RouteSectionShape } from "./route_section"
 import { Route } from "../util/route";
 import { randomColor } from "../util/color"
 import { SectionKeypointConnector, SectionKeypointShape } from "./section_keypoint"
-import { angleToDirection, normalizeAngle, Vector, type XY } from "../util/math";
+import { Vector, type XY } from "../util/math";
 import type { SnapTarget } from "../util/snap";
 
 export class SectionShape extends SelectableShape {
@@ -19,6 +19,7 @@ export class SectionShape extends SelectableShape {
     keypointConnectors: SectionKeypointConnector[] = []
     #prevKeypoints: XY[] = []
     clone: () => SectionShape
+    update = () => this.onupdate()
     constructor(start: StopShape, end: StopShape, id = crypto.randomUUID()) {
         super(new G(), id, "section")
         this.clone = () => new SectionShape(start, end, id)
@@ -29,15 +30,17 @@ export class SectionShape extends SelectableShape {
         this.on("remove", () => {
             this.start.unlinkSection(this)
             this.end.unlinkSection(this)
-            this.start.off("update", () => this.onupdate())
-            this.end.off("update", () => this.onupdate())
+            this.start.off("update", this.update)
+            this.end.off("update", this.update)
             this.routes.forEach(r => r.remove())
-            svg.off("config", () => this.onupdate())
+            this.keypoints.forEach(k => k.remove())
+            this.keypointConnectors.forEach(k => k.remove())
+            svg.off("config", this.update)
         })
-        this.start.on("update", () => this.onupdate())
-        this.end.on("update", () => this.onupdate())
-        this.on("update", () => this.onupdate())
-        svg.on("config", () => this.onupdate())
+        this.start.on("update", this.update)
+        this.end.on("update", this.update)
+        this.on("update", this.update)
+        svg.on("config", this.update)
         this.refreshSectionRoutes()
         this.onupdate()
         this.on("select", () => {
@@ -54,14 +57,15 @@ export class SectionShape extends SelectableShape {
     #generateKeypoints(doLog: boolean | null = null) {
         const currKeypoints = structuredClone(this.keypoints.map(k => k.position))
         if (doLog === true) {
+            console.log(this.#prevKeypoints)
             undo.logChange(`Edited section keypoints`, () => {
-                // this.keypoints.forEach(k => k.remove());
-                /* this.keypoints =  */currKeypoints//.map(pos => new SectionKeypointShape(pos, false, (final) => this.#generateKeypoints(final)))
-                //this.#generateKeypoints()
+                this.keypoints.forEach(k => k.remove());
+                this.keypoints = currKeypoints.map(pos => new SectionKeypointShape(pos, false, (final) => this.#generateKeypoints(final)))
+                this.#generateKeypoints()
             }, () => {
-                // this.keypoints.forEach(k => k.remove());
-                /* this.keypoints =  */this.#prevKeypoints//.map(pos => new SectionKeypointShape(pos, false, (final) => this.#generateKeypoints(final)))
-                //this.#generateKeypoints()
+                this.keypoints.forEach(k => k.remove());
+                this.keypoints = this.#prevKeypoints.map(pos => new SectionKeypointShape(pos, false, (final) => this.#generateKeypoints(final)))
+                this.#generateKeypoints()
             })
             return
         }
@@ -92,6 +96,7 @@ export class SectionShape extends SelectableShape {
         }
         [...this.keypoints, ...this.keypointConnectors].forEach(k => this.selected ? k.element.show() : k.element.hide())
         if (doLog !== false) {
+            console.log("jdjdjd")
             this.#prevKeypoints = structuredClone(this.keypoints.map(k => k.position))
         }
         this.#updateRoutes()

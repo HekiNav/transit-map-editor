@@ -9,6 +9,8 @@ export class SectionKeypointShape extends SelectableShape {
     #active = false
     #onChange: (final: boolean) => void
     #mouseOffset: XY = { x: 0, y: 0 }
+    mouseUp = (ev: MouseEvent) => this.#onMouseUp(ev)
+    mouseMove = (ev: MouseEvent) => this.#onMouseMove(ev)
     constructor(pos: XY, locked = false, onChange = (_final: boolean) => { }, active = false, id = crypto.randomUUID()) {
         super(new Rect({ width: 10, height: 10 }).fill("#0f87"), id, "section_keypoint", false, false)
         this.clone = () => new SectionKeypointShape(pos, this.#locked, onChange, active, id)
@@ -18,16 +20,17 @@ export class SectionKeypointShape extends SelectableShape {
         this.locked = locked
         this.#active = active
         this.element.on("mousedown", (e) => this.#onMouseDown(e))
-        svg.on("mouseup", (ev) => this.#onMouseUp(ev))
-        svg.on("mousemove", (ev) => this.#onMouseMove(ev))
+        svg.on("mouseup", this.mouseUp)
+        svg.on("mousemove", this.mouseMove)
         this.on("remove", () => {
-            svg.off("mouseup", (ev) => this.#onMouseUp(ev))
-            svg.off("mousemove", (ev) => this.#onMouseMove(ev))
+            svg.off("mouseup", this.mouseUp)
+            svg.off("mousemove", this.mouseMove)
             this.#active = false
         })
         this.element.data("no-panzoom", "enabled")
     }
     #onMouseUp(_ev: MouseEvent) {
+        console.log(this.id)
         this.#active = false
         this.#onChange(true)
         clearSnap()

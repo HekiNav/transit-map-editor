@@ -193,12 +193,14 @@ window.addEventListener("DOMContentLoaded", () => {
                 const x = offset.x
                 const y = offset.y;
                 s.fetch()!.position = { x: Math.round((mx + x) * scale / grid) * grid, y: Math.round((my + y) * scale / grid) * grid }
+                s.emit("update")
             })
         }, () => {
             elements.forEach(({ s, offset, startMouse }) => {
                 const x = offset.x + startMouse.x
                 const y = offset.y + startMouse.y;
                 s.fetch()!.position = { x: Math.round(x * scale / grid) * grid, y: Math.round(y * scale / grid) * grid }
+                s.emit("update")
             })
         })
         movingElements.forEach(el => el.s.emit("update"))
