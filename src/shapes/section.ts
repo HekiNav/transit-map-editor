@@ -55,8 +55,8 @@ export class SectionShape extends SelectableShape {
         this.#updatePatterns()
     }
     #generateKeypoints(doLog: boolean | null = null) {
-        const currKeypoints = structuredClone(this.keypoints.map(k => k.position))
-        if (doLog === true) {
+        //const currKeypoints = structuredClone(this.keypoints.map(k => k.position))
+        /* if (doLog === true) {
             console.log(this.#prevKeypoints)
             undo.logChange(`Edited section keypoints`, () => {
                 this.keypoints.forEach(k => k.remove());
@@ -68,7 +68,8 @@ export class SectionShape extends SelectableShape {
                 this.#generateKeypoints()
             })
             return
-        }
+        } */
+       this.#prevKeypoints
         const otherPoints = this.keypoints.slice(1, -1)
 
         this.keypoints[0]?.remove()
