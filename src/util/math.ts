@@ -46,15 +46,15 @@ export function radToDeg(a: number): number {
 }
 
 
-function pointsToAngle(cx: number, cy: number, ex: number, ey: number): number {
-  var dy = ey - cy
-  var dx = ex - cx
+function pointsToAngle(c: XY, e?: XY): number {
+  var dy = !e ? c.y : e.y - c.y
+  var dx = !e ? c.x : e.x - c.x
   var theta = Math.atan2(dy, dx)
   return theta
 }
 
-function pointsToAngleDeg(cx: number, cy: number, ex: number, ey: number): number {
-  var theta = pointsToAngle(cx, cy, ex, ey)
+function pointsToAngleDeg(c: XY, e?: XY): number {
+  var theta = pointsToAngle(c, e)
   theta *= 180 / Math.PI
   return theta
 }
@@ -109,6 +109,15 @@ function lerp2D(start: XY, end: XY, a: number) {
   return { x: lerp(start.x, end.x, a), y: lerp(start.y, end.y, a) }
 }
 
+function rotateVector(v: XY, a: number) {
+  // not right!
+  return {
+    x: v.x * Math.cos(a) - v.y * Math.sin(a),
+    y: v.x * Math.sin(a) + v.y * Math.cos(a)
+  }
+};
+
+
 export class Vector {
   static angle = pointsToAngle
   static angleDeg = pointsToAngleDeg
@@ -120,4 +129,5 @@ export class Vector {
   static length = length
   static normalize = normalize
   static lerp = lerp2D
+  static rotate = rotateVector
 }

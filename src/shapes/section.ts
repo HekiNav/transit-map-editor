@@ -72,12 +72,21 @@ export class SectionShape extends SelectableShape {
 
         this.keypointConnectors.forEach(c => c.remove())
         this.keypointConnectors.length = 0
-        this.keypoints = [new SectionKeypointShape(this.start.center, true), ...otherPoints, new SectionKeypointShape(this.end.center, true)];
+
+        const start = this.start.getSectionCenter(this.id)
+        const end = this.end.getSectionCenter(this.id)
+
+        this.keypoints = [new SectionKeypointShape(start, true), ...otherPoints, new SectionKeypointShape(end, true)];
         for (let i = 1; i < this.keypoints.length; i++) {
             this.keypointConnectors.push(new SectionKeypointConnector(this.keypoints[i - 1], this.keypoints[i], (pos, id) => {
                 if (this.keypoints.some(p => p.active)) return
                 const index = this.keypointConnectors.findIndex(k => k.id == id)
-                this.keypoints.splice(index + 1, 0, new SectionKeypointShape(pos, false, (final) => this.#generateKeypoints(final)))
+                const newKeypoint = new SectionKeypointShape(pos, false, (final) => this.#generateKeypoints(final), true)
+                newKeypoint.on("remove", () => {
+                    this.keypoints.splice(this.keypoints.findIndex(k => k.id == newKeypoint.id), 1)
+                    this.#generateKeypoints()
+                })
+                this.keypoints.splice(index + 1, 0, newKeypoint)
                 this.#generateKeypoints()
             }))
         }
@@ -124,37 +133,50 @@ export class SectionShape extends SelectableShape {
     }
     // Math magic
     #updateRoutes() {
-        this.start.getSectionSlots(this.id).map(s => s && this.routes.find(r => r.id == s)).forEach((r, ri, a) => {
+        const directions = this.keypoints.map((k, i, a) => i == 0 ? { x: 0, y: 0 } : Vector.direction(a[i - 1].center, k.center))
+
+        const startRoutes = this.start.getSectionSlots(this.id, false)
+        if (directions[1].x + directions[1].y < 0) startRoutes.reverse()
+        console.log(directions[1])
+        startRoutes.map(s => s && this.routes.find(r => r.id == s)).forEach((r, _, ra) => {
             if (!r) return
-            const halfWidth = (a.length - 1) * 0.5
+            const fra = ra.slice(
+                ra.findIndex(a => a !== null),
+                ra.findLastIndex(a => a !== null) + 1
+            )
+            const halfWidth = (fra.length - 1) * 0.5
             const start = this.start.getSlot(r.id)
             const end = this.end.getSlot(r.id)
             if (!end || !start) return
             const points = [start, ...this.keypoints.slice(1, -1).map(p => p.center), end]
-            const angles = this.keypoints.map((k, i, a) => i == 0 ? 0 : Vector.angle(a[i - 1].center.x, a[i - 1].center.y, k.center.x, k.center.y))
-            const offsetIndex = ri - halfWidth
+            const offsetIndex = fra.findIndex(e => e && e.id == r.id) - halfWidth
 
 
             r.points = points.reduce<string[]>((p, c, i, a) => {
                 if (i == 0) return [...p, `M ${c.x},${c.y}`]
                 if (i == a.length - 1) return [...p, `L ${c.x},${c.y}`]
-                const prevAngle = angles[i]
-                const nextAngle = angles[i + 1]
-                const prevNormal = angleToDirection(prevAngle + Math.PI * 0.5)
-                const nextNormal = angleToDirection(nextAngle + Math.PI * 0.5)
-                const prevDirection = angleToDirection(prevAngle)
-                const nextDirection = angleToDirection(nextAngle)
-                const prevPointOffset = { x: c.x + (prevNormal.x * offsetIndex - prevDirection.x * (halfWidth + config.min_radius)) * config.stop_size, y: c.y + (prevNormal.y * offsetIndex - prevDirection.y * (halfWidth + config.min_radius)) * config.stop_size }
-                const nextPointOffset = { x: c.x + (nextNormal.x * offsetIndex + nextDirection.x * (halfWidth + config.min_radius)) * config.stop_size, y: c.y + (nextNormal.y * offsetIndex + nextDirection.y * (halfWidth + config.min_radius)) * config.stop_size }
-                const point = Vector.intersection(prevPointOffset, nextPointOffset, angleToDirection(prevAngle), angleToDirection(nextAngle))
+
+                const prevDirection = directions[i]
+                const prevNormal = Vector.rotate(prevDirection, Math.PI * 0.5)
+
+                const nextDirection = directions[i + 1]
+                const nextNormal = Vector.rotate(nextDirection, Math.PI * 0.5)
+
+                const min_radius = fra.length <= 1 ? config.route_single_radius : config.route_min_radius
+
+                const prevPointOffset = { x: c.x + (prevNormal.x * offsetIndex - prevDirection.x * (halfWidth + min_radius)) * config.stop_size, y: c.y + (prevNormal.y * offsetIndex - prevDirection.y * (halfWidth + min_radius)) * config.stop_size }
+                const nextPointOffset = { x: c.x + (nextNormal.x * offsetIndex + nextDirection.x * (halfWidth + min_radius)) * config.stop_size, y: c.y + (nextNormal.y * offsetIndex + nextDirection.y * (halfWidth + min_radius)) * config.stop_size }
+
+                const point = Vector.intersection(prevPointOffset, nextPointOffset, prevDirection, nextDirection)
                 const centerPoint = Vector.intersection(prevPointOffset, nextPointOffset, prevNormal, nextNormal)
+
                 if (!point || !centerPoint) return p
                 const radius = Vector.distance(prevPointOffset, centerPoint)
                 return [
                     ...p,
                     ...(config.rounded_routes ? [
                         `L ${prevPointOffset.x},${prevPointOffset.y}`,
-                        `A ${radius} ${radius} 0 0 ${normalizeAngle(prevAngle - nextAngle + 2 * Math.PI) < Math.PI ? "0" : "1"} ${nextPointOffset.x},${nextPointOffset.y}`
+                        `A ${radius} ${radius} 0 0 ${Vector.crossMult(prevDirection, nextDirection) < 0 ? "0" : "1"} ${nextPointOffset.x},${nextPointOffset.y}`
                     ] : [
                         `L ${point.x},${point.y}`
                     ]),

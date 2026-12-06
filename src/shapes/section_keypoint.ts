@@ -9,13 +9,14 @@ export class SectionKeypointShape extends SelectableShape {
     #active = false
     #onChange: (final: boolean) => void
     #mouseOffset: XY = { x: 0, y: 0 }
-    constructor(pos: XY, locked = false, onChange = (_final: boolean) => { }, id = crypto.randomUUID()) {
+    constructor(pos: XY, locked = false, onChange = (_final: boolean) => { }, active = false, id = crypto.randomUUID()) {
         super(new Rect({ width: 10, height: 10 }).fill("#0f87"), id, "section_keypoint", false, false)
-        this.clone = () => new SectionKeypointShape(pos, this.#locked, onChange, id)
+        this.clone = () => new SectionKeypointShape(pos, this.#locked, onChange, active, id)
         this.size = { x: 10, y: 10 }
         this.center = pos
         this.#onChange = onChange
         this.locked = locked
+        this.#active = active
         this.element.on("mousedown", (e) => this.#onMouseDown(e))
         svg.on("mouseup", (ev) => this.#onMouseUp(ev))
         svg.on("mousemove", (ev) => this.#onMouseMove(ev))
@@ -32,6 +33,11 @@ export class SectionKeypointShape extends SelectableShape {
         clearSnap()
     }
     #onMouseDown(ev: MouseEvent) {
+        if (ev.buttons == 2) {
+            this.remove()
+            ev.preventDefault()
+            return
+        }
         const scale: number = (svg.data("scale") || 1)
         if (!this.#locked) this.#active = true
         this.#mouseOffset = {
@@ -69,15 +75,20 @@ export class SectionKeypointConnector extends SelectableShape {
     constructor(p1: SectionKeypointShape, p2: SectionKeypointShape, onNewKeypoint: (pos: XY, connector: string) => void, id = crypto.randomUUID()) {
         super(new Line().plot([p1.center.x, p1.center.y, p2.center.x, p2.center.y]).stroke({ color: "#0f87", width: 4 }).attr({ style: "cursor: copy" }), id, "section_keypoint_connector", false, false)
         this.clone = () => new SectionKeypointConnector(p1, p2, onNewKeypoint, id)
-        this.element.on("click", (e) => {
+        this.element.on("mousedown", (e) => {
             e.preventDefault()
             const grid: number = svg.data("grid") || 1
             const scale: number = (svg.data("scale") || 1)
-            const x = Math.round(e.offsetX * scale / grid) * grid
-            const y = Math.round(e.offsetY * scale / grid) * grid
+            const offsetX: number = (svg.data("offsetX") || 0)
+            const offsetY: number = (svg.data("offsetY") || 0)
+            const x = Math.round((e.offsetX * scale - offsetX) / grid) * grid
+            const y = Math.round((e.offsetY * scale - offsetY) / grid) * grid
+            console.log(grid, scale, x, y)
 
             onNewKeypoint({ x, y }, this.id)
 
         })
+        this.element.data("no-panzoom", "enabled")
+
     }
 }

@@ -226,6 +226,7 @@ window.addEventListener("DOMContentLoaded", () => {
             svg.data("moving", false)
         }
     })
+    svg.on("contextmenu", e => e.preventDefault())
     document.addEventListener("keypress", e => {
         if (e.target != document.body) return
         if (e.code == "KeyR") {

@@ -45,6 +45,7 @@ export function addGraphRouteEditor(selector: string, routes: string[]) {
             const button = document.createElement("button")
             button.classList.add("rounded", "border-2", "px-1", "ml-1", "mt-1")
             button.innerHTML = previewRouteStyle(route.color, s)
+            button.title = id
             button.addEventListener("click", () => {
                 let prev_style = route.routeStyleId
                 undo.logChange(`Change color of route ${route.shortName || route.longName}`, () => {

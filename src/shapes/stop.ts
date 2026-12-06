@@ -162,11 +162,29 @@ export class StopShape extends SelectableShape {
             }
         }, null)
     }
-    getSectionSlots(section: string) {
-        return this.#slots.map(r => r.find(s => s?.section == section)?.route || null).slice(
-            this.#slots.findIndex(e => e.some(a => a !== null)),
-            this.#slots.findLastIndex(e => e.some(a => a !== null)) + 1
-        )
+    getSectionSlots(section: string, filtered = true) {
+        const slots = this.#slots.map(r => r.find(s => s?.section == section)?.route || null)
+        return filtered ? slots.slice(
+            slots.findIndex(a => a !== null),
+            slots.findLastIndex(a => a !== null) + 1
+        ) : slots
+    }
+    getSectionCenter(section: string): XY {
+        const slots = this.getSectionSlots(section, false)
+
+        const firstIndex = slots.findIndex(s => s)
+        const lastIndex = slots.findLastIndex(s => s)
+
+        const halfWidth = (slots.length - 1) * 0.5
+
+        const offsetIndex = firstIndex + (lastIndex - firstIndex) / 2 - halfWidth
+
+        const direction = angleToDirection(normalizeAngle(this.rotation + Math.PI * 0.5))
+
+        return {
+            x: this.center.x + offsetIndex * config.stop_size * direction.x,
+            y: this.center.y + offsetIndex * config.stop_size * direction.y
+        }
     }
     getAllSlotPositions() {
         return this.#slots.map((_, i) => {

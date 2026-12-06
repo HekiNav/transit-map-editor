@@ -38,6 +38,8 @@ export class Grid {
         const size = elementSize("#map")
         const scale = box.w / size.width
         svg.data("scale", scale)
+        svg.data("offsetX", box.x * scale)
+        svg.data("offsetY", box.y * scale)
         const minorLinesShown = scale <= 1.7
         const majorLinesShown = scale <= 10
         minorLinesShown ? svg.data("grid", this.#size / this.#minorLines) : svg.data("grid", this.#size)

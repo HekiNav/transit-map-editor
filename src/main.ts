@@ -27,7 +27,8 @@ export interface TMEConfig {
     stop_size: number,
     stop_stroke: number,
     stop_radius: number,
-    min_radius: number,
+    route_min_radius: number,
+    route_single_radius: number,
     rounded_routes: boolean
 }
 
@@ -38,7 +39,8 @@ const config: TMEConfig = {
     stop_size: 20,
     stop_stroke: 0.2,
     stop_radius: 0.5,
-    min_radius: 1,
+    route_min_radius: 1,
+    route_single_radius: 2,
     rounded_routes: true,
 }
 Object.defineProperty(window, "config", {
@@ -156,8 +158,17 @@ styleOptions.addEventListener("click", () => openSettings(
         },
         {
             type: "range",
-            key: "min_radius",
+            key: "route_min_radius",
             label: "Minimum route radius",
+            min: 0,
+            max: 10,
+            step: 1,
+            scale: "linear"
+        },
+        {
+            type: "range",
+            key: "route_single_radius",
+            label: "Single route radius",
             min: 0,
             max: 10,
             step: 1,
